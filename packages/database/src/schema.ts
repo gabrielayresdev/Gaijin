@@ -8,3 +8,12 @@ export const sessionsTable = sqliteTable("sessions", {
     .default(sql`(unixepoch())`),
   endedAt: integer("ended_at", { mode: "timestamp" }),
 });
+
+export const segmentsTable = sqliteTable("segments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sessionId: integer("session_id")
+    .notNull()
+    .references(() => sessionsTable.id, { onDelete: "cascade" }),
+  path: text("path").notNull(),
+  duration: integer("duration", { mode: "timestamp" }),
+});

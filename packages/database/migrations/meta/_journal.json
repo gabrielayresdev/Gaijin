@@ -8,6 +8,13 @@
       "when": 1794265147327,
       "tag": "0000_needy_garia",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1794352984094,
+      "tag": "0001_real_boom_boom",
+      "breakpoints": true
     }
   ]
 }
