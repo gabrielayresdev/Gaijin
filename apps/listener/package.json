@@ -1,11 +1,11 @@
 {
-  "name": "listener",
+  "name": "@gaijin/listener",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "tsx src/index.ts"
+    "start": "tsx --env-file=../../.env src/index.ts"
   },
   "keywords": [],
   "author": "",
@@ -13,12 +13,11 @@
   "packageManager": "pnpm@10.33.0",
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "add": "^2.0.9",
-    "pnpm": "^12.18.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@gaijin/database": "workspace:*",
     "@picovoice/pvrecorder-node": "^1.2.9",
     "sherpa-onnx-node": "^2.0.1"
   }

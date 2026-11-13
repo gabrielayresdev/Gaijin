@@ -4,6 +4,14 @@ import { PvRecorder } from "@picovoice/pvrecorder-node";
 import path from "node:path";
 import fs from "node:fs";
 
+import { openDatabase } from "@gaijin/database";
+
+const dbPath = process.env.GAIJIN_DB_PATH;
+if (!dbPath) {
+  throw new Error("GAIJIN_DB_PATH environment variable is not set");
+}
+const db = openDatabase(dbPath);
+
 const RECOREDS_DIR = path.join(__dirname, "../records");
 fs.mkdirSync(RECOREDS_DIR, { recursive: true });
 
