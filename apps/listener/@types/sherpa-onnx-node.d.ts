@@ -56,10 +56,18 @@ declare module "sherpa-onnx-node" {
     getOutputSampleRate(): number;
   }
 
+  export interface Wave {
+    samples: Float32Array;
+    sampleRate: number;
+  }
+
+  export function writeWave(filename: string, wave: Wave): boolean;
+
   const sherpa_onnx: {
     Vad: typeof Vad;
     CircularBuffer: typeof CircularBuffer;
     LinearResampler: typeof LinearResampler;
+    writeWave: typeof writeWave;
   };
   export default sherpa_onnx;
 }

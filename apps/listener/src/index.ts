@@ -1,4 +1,5 @@
 import sherpa_onnx from "sherpa-onnx-node";
+import { PvRecorder } from "@picovoice/pvrecorder-node";
 
 import cpal from "node-cpal";
 
@@ -76,98 +77,16 @@ function toMono(data: Float32Array, channels: number): Float32Array {
 let printed = false;
 let index = 0;
 
-const stream = device.buildInputStream(
-  config,
-  "f32",
-  (data) => {
-    const windowSize =
-      vad.config.sileroVad.model != ""
-        ? vad.config.sileroVad.windowSize
-        : vad.config.tenVad.windowSize;
-
-    const resampled = resampler.resample(toMono(data, channels));
-    buffer.push(resampled);
-    while (buffer.size() >= windowSize) {
-      const samples = buffer.get(buffer.head(), windowSize);
-      buffer.pop(windowSize);
-      vad.acceptWaveform(samples);
-      if (vad.isDetected() && !printed) {
-        console.log(`${index}: Detected speech`);
-        printed = true;
-      }
-
-      if (!vad.isDetected()) {
-        printed = false;
-      }
-
-      while (!vad.isEmpty()) {
-        const segment = vad.front();
-        vad.pop();
-        const filename = `${index}-${
-          new Date()
-            .toLocaleTimeString("en-US", { hour12: false })
-            .split(" ")[0]
-        }.wav`.replace(/:/g, "-");
-        sherpa_onnx.writeWave(filename, {
-          samples: segment.samples,
-          sampleRate: vad.config.sampleRate,
-        });
-        const duration = segment.samples.length / vad.config.sampleRate;
-        console.log(`${index} End of speech. Duration: ${duration} seconds`);
-        console.log(`Saved to ${filename}`);
-        index += 1;
-      }
-    }
-  },
-  (error) => console.error("Error in input stream:", error),
-  null,
-);
-
-stream.play();
-console.log("Started! Please speak");
-
-process.on("SIGINT", () => {
-  stream.close();
-  device.close();
-  host.close();
-  console.log("Free resources");
-  process.exit(0);
-});
-
-// const { convenience } = cpal;
-
-// const inputDevice = convenience.getDefaultInputDevice();
-// const deviceConfig = convenience.getDefaultInputConfig(inputDevice.deviceId);
-// const nativeSampleRate = deviceConfig.sampleRate;
-// const targetSampleRate = vad.config.sampleRate;
-// const resampler = new sherpa_onnx.LinearResampler(
-//   nativeSampleRate,
-//   targetSampleRate,
-// );
-
-// console.log(
-//   `Device: ${inputDevice.name}, native sample rate: ${nativeSampleRate} Hz`,
-// );
-// console.log(`Resampling from ${nativeSampleRate} to ${targetSampleRate} Hz`);
-
-// let printed = false;
-// let index = 0;
-
-// const inputStream = convenience.createInputStream(
-//   inputDevice.deviceId,
-//   true, // true = input/recording stream
-//   {
-//     sampleRate: nativeSampleRate,
-//     channels: 1,
-//     format: "f32",
-//   },
+// const stream = device.buildInputStream(
+//   config,
+//   "f32",
 //   (data) => {
 //     const windowSize =
 //       vad.config.sileroVad.model != ""
 //         ? vad.config.sileroVad.windowSize
 //         : vad.config.tenVad.windowSize;
 
-//     const resampled = resampler.resample(data);
+//     const resampled = resampler.resample(toMono(data, channels));
 //     buffer.push(resampled);
 //     while (buffer.size() >= windowSize) {
 //       const samples = buffer.get(buffer.head(), windowSize);
@@ -201,12 +120,79 @@ process.on("SIGINT", () => {
 //       }
 //     }
 //   },
+//   (error) => console.error("Error in input stream:", error),
+//   null,
 // );
 
+// stream.play();
 // console.log("Started! Please speak");
 
 // process.on("SIGINT", () => {
-//   cpal.closeStream(inputStream);
+//   stream.close();
+//   device.close();
+//   host.close();
 //   console.log("Free resources");
 //   process.exit(0);
 // });
+
+const frameLength = 512;
+const recorder = new PvRecorder(frameLength);
+recorder.start();
+
+const rec = async () => {
+  while (true) {
+    const frame = await recorder.read();
+
+    const windowSize =
+      vad.config.sileroVad!.model != ""
+        ? vad.config.sileroVad!.windowSize
+        : vad.config.tenVad!.windowSize;
+
+    if (!windowSize)
+      throw new Error("Window size is not defined in the VAD configuration.");
+
+    // frame is int16array and acceptWaveform expects float32array. Resample is not necessary since the frame is already 16kHz.
+    const samples = Float32Array.from(frame, (x) => x / 32768);
+
+    buffer.push(samples);
+
+    while (buffer.size() >= windowSize) {
+      const frames = buffer.get(buffer.head(), windowSize);
+      buffer.pop(windowSize);
+      vad.acceptWaveform(frames);
+
+      // Just for debugging, print when speech is detected and when it ends.
+      if (vad.isDetected() && !printed) {
+        console.log(`${index}: Detected speech`);
+        printed = true;
+      }
+
+      if (!vad.isDetected()) {
+        printed = false;
+      }
+
+      while (!vad.isEmpty()) {
+        const segment = vad.front();
+        vad.pop();
+        const filename = `${index}-${
+          new Date()
+            .toLocaleTimeString("en-US", { hour12: false })
+            .split(" ")[0]
+        }.wav`.replace(/:/g, "-");
+        sherpa_onnx.writeWave(filename, {
+          samples: segment.samples,
+          sampleRate: vad.config.sampleRate,
+        });
+        const duration = segment.samples.length / vad.config.sampleRate;
+        console.log(`${index} End of speech. Duration: ${duration} seconds`);
+        console.log(`Saved to ${filename}`);
+        index += 1;
+      }
+    }
+  }
+};
+
+rec().catch((err) => {
+  console.error("Error in recorder:", err);
+  recorder.stop();
+});
