@@ -4,7 +4,12 @@ import { PvRecorder } from "@picovoice/pvrecorder-node";
 import path from "node:path";
 import fs from "node:fs";
 
-import { openDatabase } from "@gaijin/database";
+import {
+  openDatabase,
+  sessionsTable,
+  segmentsTable,
+  eq,
+} from "@gaijin/database";
 
 const dbPath = process.env.GAIJIN_DB_PATH;
 if (!dbPath) {
@@ -41,13 +46,12 @@ let running = true;
 let speaking = false;
 let index = 0;
 
-function saveSpeechSegment() {
+function saveSpeechSegment(sessionId: number) {
   while (!vad.isEmpty()) {
     const segment = vad.front();
     vad.pop();
-    const filename = `${index}-${
-      new Date().toLocaleTimeString("en-US", { hour12: false }).split(" ")[0]
-    }.wav`.replace(/:/g, "-");
+    const filename = `${index}-${new Date().toISOString().replace(/[:.]/g, "-")}.wav`;
+    // 3-2026-11-13T02-36-12-345Z.wav
     const ok = sherpa_onnx.writeWave(path.join(RECOREDS_DIR, filename), {
       samples: segment.samples,
       sampleRate: SAMPLE_RATE,
@@ -57,8 +61,16 @@ function saveSpeechSegment() {
       console.error(`Failed to save ${filename}`);
       continue;
     }
+    const duration = segment.samples.length / SAMPLE_RATE; // in seconds
 
-    const duration = segment.samples.length / SAMPLE_RATE;
+    db.insert(segmentsTable)
+      .values({
+        sessionId,
+        path: path.join(RECOREDS_DIR, filename),
+        duration: Math.round(duration),
+      })
+      .run();
+
     console.log(`${index} End of speech. Duration: ${duration} seconds`);
     console.log(`Saved to ${filename}`);
     index += 1;
@@ -71,33 +83,56 @@ function castInt16ToFloat32(frame: Int16Array): Float32Array {
 }
 
 async function main() {
-  recorder.start();
-  console.log("Listening... Press Ctrl+C to stop.");
+  let session = null;
 
-  while (running) {
-    const frame = await recorder.read();
-    vad.acceptWaveform(castInt16ToFloat32(frame));
+  try {
+    recorder.start();
 
-    const detected = vad.isDetected();
-    if (detected && !speaking) console.log(`${index}: Start of speech`);
-    speaking = detected;
+    session = db
+      .insert(sessionsTable)
+      .values({})
+      .returning({ id: sessionsTable.id })
+      .get();
 
-    saveSpeechSegment();
+    console.log("Listening... Press Ctrl+C to stop.");
+
+    while (running) {
+      const frame = await recorder.read();
+      vad.acceptWaveform(castInt16ToFloat32(frame));
+
+      const detected = vad.isDetected();
+      if (detected && !speaking) console.log(`${index}: Start of speech`);
+      speaking = detected;
+
+      saveSpeechSegment(session.id);
+    }
+
+    vad.flush();
+    saveSpeechSegment(session.id); // In case there is any remaining speech segment in the buffer
+
+    db.update(sessionsTable)
+      .set({ endedAt: new Date() })
+      .where(eq(sessionsTable.id, session.id))
+      .run();
+    recorder.stop();
+    recorder.release();
+    console.log("Free resources");
+  } catch (err) {
+    console.log("Error:", err);
+    recorder.release();
+    process.exit(1);
+  } finally {
+    if (session) {
+      db.update(sessionsTable)
+        .set({ endedAt: new Date() })
+        .where(eq(sessionsTable.id, session.id))
+        .run();
+    }
   }
-
-  vad.flush();
-  saveSpeechSegment(); // In case there is any remaining speech segment in the buffer
-  recorder.stop();
-  recorder.release();
-  console.log("Free resources");
 }
 
 process.on("SIGINT", () => {
   running = false;
 });
 
-main().catch((err) => {
-  console.log("Error:", err);
-  recorder.release();
-  process.exit(1);
-});
+main();
