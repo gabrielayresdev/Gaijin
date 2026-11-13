@@ -11,9 +11,6 @@ importers:
       '@picovoice/pvrecorder-node':
         specifier: ^1.2.9
         version: 1.2.9
-      node-cpal:
-        specifier: ^1.0.0
-        version: 1.0.0
       sherpa-onnx-node:
         specifier: ^2.0.1
         version: 2.0.1
@@ -409,12 +406,6 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  node-cpal@1.0.0:
-    resolution: {integrity: sha512-d71jIzKDjw1HepqaJQMPd+/k3ZLqYZWhLAv6a8aafIGnYoA1QWlShA5iB5CgijIJtQxq9PdQAk99JQKspqlnTA==}
-    engines: {node: '>=22.0.0'}
-    cpu: [x64, arm64]
-    os: [darwin, linux, win32]
-
   pnpm@12.18.0:
     resolution: {integrity: sha512-nXiC1dyCFH7PxOBiqjSDTgrQKWcQoYN6ERWuASEn02txCeMhrBWYod0KZVl2gbHpmRfhLtDXSerpEYeUM2O+sw==}
     engines: {node: '>=18'}
@@ -692,8 +683,6 @@ snapshots:
 
   fsevents@2.3.3:
     optional: true
-
-  node-cpal@1.0.0: {}
 
   pnpm@12.18.0:
     optionalDependencies:
