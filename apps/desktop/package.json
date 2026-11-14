@@ -1,17 +1,19 @@
 {
-  "name": "desktop",
+  "name": "@gaijin/desktop",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "dotenv run -f ../../.env -- electron-vite dev",
     "build": "tsc -b && electron-vite build",
     "start": "electron-vite preview",
     "lint": "eslint .",
     "postinstall": "install-electron"
   },
   "dependencies": {
+    "@gaijin/database": "workspace:*",
+    "better-sqlite3": "^13.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -21,6 +23,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "dotenv": "^18.0.10",
     "electron": "^45.3.2",
     "electron-vite": "^6.0.0",
     "eslint": "^10.14.0",

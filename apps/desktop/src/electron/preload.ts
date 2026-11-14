@@ -1,7 +1,13 @@
-import { contextBridge } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("versions", {
   node: () => process.versions.node,
   chrome: () => process.versions.chrome,
   electron: () => process.versions.electron,
+});
+
+contextBridge.exposeInMainWorld("services", {
+  getSessions: () => ipcRenderer.invoke("sessions:list"),
+  getSegmentsBySession: (sessionId: number) =>
+    ipcRenderer.invoke("segments:bySession", sessionId),
 });

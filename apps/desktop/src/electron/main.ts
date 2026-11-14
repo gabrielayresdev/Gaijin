@@ -1,5 +1,19 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
+
+import {
+  openDatabase,
+  sessionsTable,
+  segmentsTable,
+  eq,
+} from "@gaijin/database";
+
 import path from "path";
+
+const dbPath = process.env.GAIJIN_DB_PATH;
+if (!dbPath) {
+  throw new Error("GAIJIN_DB_PATH environment variable is not set");
+}
+const db = openDatabase(dbPath);
 
 const createWindow = () => {
   const win = new BrowserWindow({
@@ -21,6 +35,15 @@ const createWindow = () => {
 
 app.whenReady().then(() => {
   createWindow();
+
+  ipcMain.handle("sessions:list", () => db.select().from(sessionsTable).all());
+  ipcMain.handle("segments:bySession", (_e, sessionId: number) =>
+    db
+      .select()
+      .from(segmentsTable)
+      .where(eq(segmentsTable.sessionId, sessionId))
+      .all(),
+  );
 
   // macOS: recria a janela ao clicar no ícone do dock
   app.on("activate", () => {

@@ -8,6 +8,10 @@ export default defineConfig({
   // Processo principal (Node) -> out/main/index.js
   main: {
     build: {
+      // Pacotes do workspace exportam código-fonte TypeScript, que o Electron
+      // não executa: precisam entrar no bundle. Dependências nativas
+      // (better-sqlite3) continuam externas.
+      externalizeDeps: { exclude: ["@gaijin/database"] },
       rolldownOptions: {
         input: { index: resolve(root, "src/electron/main.ts") },
       },
