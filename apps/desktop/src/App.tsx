@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router";
 import { Sessions } from "./pages/Sessions";
 import { DefaultLayout } from "./components/layout";
 import SessionsProvider from "./contexts/sessions-context";
+import "./styles/app.css";
 
 function App() {
   return (
