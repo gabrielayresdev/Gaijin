@@ -14,4 +14,5 @@ contextBridge.exposeInMainWorld("services", {
 
 contextBridge.exposeInMainWorld("listener", {
   startSession: () => ipcRenderer.invoke("session:start"),
+  stopSession: () => ipcRenderer.invoke("session:stop"),
 });

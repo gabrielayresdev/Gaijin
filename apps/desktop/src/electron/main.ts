@@ -47,28 +47,33 @@ app.whenReady().then(() => {
       .all(),
   );
 
-  let listenerProcess: Electron.UtilityProcess | null = null;
+  const listenerProcess = utilityProcess.fork(listenerPath, [], {
+    stdio: "pipe",
+    serviceName: "listener",
+  });
+
+  listenerProcess.on("spawn", () => {
+    console.log("Listener process spawned");
+  });
+  listenerProcess.stdout?.on("data", (data) => {
+    console.log(`[listenerProcess stdout] ${data.toString()}`);
+  });
+
+  listenerProcess.stderr?.on("data", (data) => {
+    console.error(`[listenerProcess stderr] ${data.toString()}`);
+  });
+
+  listenerProcess.on("exit", (code) => {
+    console.log("listenerProcess exited with code:", code);
+  });
 
   ipcMain.handle("session:start", () => {
-    listenerProcess = utilityProcess.fork(listenerPath, [], {
-      stdio: "pipe",
-      serviceName: "listener",
-    });
+    listenerProcess.postMessage({ type: "listener:start" });
+    // TODO: Lidar com interrupção de sessão, encerrando o processo/gravação e avisando o frontend
+  });
 
-    listenerProcess.on("spawn", () => {
-      console.log("Listener process spawned");
-    });
-    listenerProcess.stdout?.on("data", (data) => {
-      console.log(`[listenerProcess stdout] ${data.toString()}`);
-    });
-
-    listenerProcess.stderr?.on("data", (data) => {
-      console.error(`[listenerProcess stderr] ${data.toString()}`);
-    });
-
-    listenerProcess.on("exit", (code) => {
-      console.log("listenerProcess exited with code:", code);
-    });
+  ipcMain.handle("session:stop", () => {
+    listenerProcess.postMessage({ type: "listener:stop" });
   });
 
   // macOS: recria a janela ao clicar no ícone do dock
