@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, utilityProcess } from "electron";
 
 import {
   openDatabase,
@@ -14,6 +14,8 @@ if (!dbPath) {
   throw new Error("GAIJIN_DB_PATH environment variable is not set");
 }
 const db = openDatabase(dbPath);
+
+const listenerPath = path.join(process.cwd(), "../listener/dist/index.js");
 
 const createWindow = () => {
   const win = new BrowserWindow({
@@ -44,6 +46,30 @@ app.whenReady().then(() => {
       .where(eq(segmentsTable.sessionId, sessionId))
       .all(),
   );
+
+  let listenerProcess: Electron.UtilityProcess | null = null;
+
+  ipcMain.handle("session:start", () => {
+    listenerProcess = utilityProcess.fork(listenerPath, [], {
+      stdio: "pipe",
+      serviceName: "listener",
+    });
+
+    listenerProcess.on("spawn", () => {
+      console.log("Listener process spawned");
+    });
+    listenerProcess.stdout?.on("data", (data) => {
+      console.log(`[listenerProcess stdout] ${data.toString()}`);
+    });
+
+    listenerProcess.stderr?.on("data", (data) => {
+      console.error(`[listenerProcess stderr] ${data.toString()}`);
+    });
+
+    listenerProcess.on("exit", (code) => {
+      console.log("listenerProcess exited with code:", code);
+    });
+  });
 
   // macOS: recria a janela ao clicar no ícone do dock
   app.on("activate", () => {

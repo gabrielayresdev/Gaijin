@@ -11,3 +11,7 @@ contextBridge.exposeInMainWorld("services", {
   getSegmentsBySession: (sessionId: number) =>
     ipcRenderer.invoke("segments:bySession", sessionId),
 });
+
+contextBridge.exposeInMainWorld("listener", {
+  startSession: () => ipcRenderer.invoke("session:start"),
+});

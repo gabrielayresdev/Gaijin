@@ -21,6 +21,10 @@ function Sessions() {
   //   loadSessions();
   // }, []);
 
+  const handleStartSession = async () => {
+    await window.listener.startSession();
+  };
+
   if (sessions.length === 0)
     return (
       <Container>
@@ -35,7 +39,7 @@ function Sessions() {
             <br /> ver seus erros.
           </NoContentDescription>
 
-          <Button>● Iniciar sessão</Button>
+          <Button onClick={handleStartSession}>● Iniciar sessão</Button>
           {/* TODO: Implementar atalho para inciar sessão
           <span>Ou, de dentro do jogo, </span> Ctrl + Shift + L
         */}

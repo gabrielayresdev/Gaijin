@@ -25,5 +25,9 @@ declare global {
         }[]
       >;
     };
+
+    listener: {
+      startSession: () => Promise<void>;
+    };
   }
 }
