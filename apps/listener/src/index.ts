@@ -83,7 +83,7 @@ function castInt16ToFloat32(frame: Int16Array): Float32Array {
   return Float32Array.from(frame, (x) => x / 32768);
 }
 
-async function main() {
+async function startSession() {
   let session = null;
 
   try {
@@ -130,6 +130,20 @@ async function main() {
         .run();
     }
   }
+}
+
+async function main() {
+  process.parentPort.on("message", async (e) => {
+    const msg = e.data;
+    switch (msg.type) {
+      case "listener:start":
+        await startSession();
+        break;
+      case "listener:stop":
+        running = false;
+        break;
+    }
+  });
 }
 
 process.on("SIGINT", () => {
