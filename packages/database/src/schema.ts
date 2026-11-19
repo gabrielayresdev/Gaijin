@@ -7,6 +7,9 @@ export const sessionsTable = sqliteTable("sessions", {
     .notNull()
     .default(sql`(unixepoch())`),
   endedAt: integer("ended_at", { mode: "timestamp" }),
+  status: text({ enum: ["recording", "ended"] })
+    .notNull()
+    .default("recording"),
 });
 
 export const segmentsTable = sqliteTable("segments", {
