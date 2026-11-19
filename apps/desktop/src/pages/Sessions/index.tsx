@@ -4,8 +4,7 @@ import { SessionsHeader } from "./components/sessions-header";
 import { Container } from "./styles";
 
 function Sessions() {
-  // const { sessions } = useSessions();
-  const sessions = [];
+  const { sessions } = useSessions();
 
   if (sessions.length === 0)
     return (
@@ -16,9 +15,9 @@ function Sessions() {
     );
 
   return (
-    <>
+    <Container>
       <SessionsHeader />
-    </>
+    </Container>
   );
 }
 
