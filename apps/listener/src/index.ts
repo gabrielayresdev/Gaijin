@@ -129,7 +129,7 @@ async function startSession() {
     }
     if (session) {
       db.update(sessionsTable)
-        .set({ endedAt: new Date() })
+        .set({ endedAt: new Date(), status: "ended" })
         .where(eq(sessionsTable.id, session.id))
         .run();
     }
