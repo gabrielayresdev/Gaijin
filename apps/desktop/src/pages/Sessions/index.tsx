@@ -8,29 +8,10 @@ import {
   NoContentDescription,
 } from "./styles";
 import { Button } from "../../components/button";
+import { useSessions } from "../../contexts/sessions-context";
 
 function Sessions() {
-  const [sessions, setSessions] = React.useState<any[]>([]);
-  const [recording, setRecording] = React.useState(false);
-
-  // React.useEffect(() => {
-  //   const loadSessions = async () => {
-  //     const data = await window.services.getSessions();
-  //     setSessions(data);
-  //   };
-
-  //   loadSessions();
-  // }, []);
-
-  const handleStartSession = async () => {
-    await window.listener.startSession();
-    setRecording(true);
-  };
-
-  const handleStopSession = async () => {
-    await window.listener.stopSession();
-    setRecording(false);
-  };
+  const { sessions, recording, startSession, stopSession } = useSessions();
 
   if (sessions.length === 0)
     return (
@@ -46,7 +27,7 @@ function Sessions() {
             <br /> ver seus erros.
           </NoContentDescription>
 
-          <Button onClick={recording ? handleStopSession : handleStartSession}>
+          <Button onClick={recording ? stopSession : startSession}>
             ● {recording ? "Interromper sessão" : "Iniciar sessão"}
           </Button>
           {/* TODO: Implementar atalho para inciar sessão
