@@ -1,4 +1,8 @@
 import React from "react";
+import type {
+  segmentsTable,
+  sessionsTable,
+} from "../../../../packages/database/src";
 
 type SessionsContextValue = {
   sessions: Session[];
@@ -8,11 +12,8 @@ type SessionsContextValue = {
   stopSession: () => Promise<void>;
 };
 
-type Session = {
-  id: number;
-  startedAt: Date;
-  endedAt: Date | null;
-};
+type Segments = typeof segmentsTable.$inferSelect;
+type Session = typeof sessionsTable.$inferSelect & { segments: Segments[] };
 
 const SessionsContext = React.createContext<SessionsContextValue | null>(null);
 
@@ -22,7 +23,19 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
 
   const loadSessions = async () => {
     const data = await window.services.getSessions();
-    setSessions(data);
+    const dataReduced = data.reduce<Session[]>((acc, row) => {
+      const session = row.sessions;
+      const segments = row.segments;
+      if (!acc.find((s) => s.id === session.id)) {
+        acc.push({ ...session, segments: [] });
+      }
+      const index = acc.findIndex((s) => s.id === session.id);
+      if (segments) {
+        acc[index].segments.push(segments);
+      }
+      return acc;
+    }, []);
+    setSessions(dataReduced);
   };
 
   const startSession = async () => {
@@ -37,6 +50,11 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
 
   React.useEffect(() => {
     loadSessions();
+    const unsubscribe = window.listener.onSegmentSaved(loadSessions);
+
+    return () => {
+      unsubscribe();
+    };
   }, []);
 
   return (

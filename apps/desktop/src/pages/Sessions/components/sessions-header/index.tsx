@@ -9,8 +9,8 @@ import {
 } from "./styles";
 import { Recording } from "../recording";
 function SessionsHeader() {
-  const { recording, startSession, stopSession } = useSessions();
-
+  const { sessions, recording, startSession, stopSession } = useSessions();
+  const currentSession = recording ? sessions[sessions.length - 1] : null;
   return (
     <Container>
       <TitleWrapper>
@@ -18,7 +18,9 @@ function SessionsHeader() {
         <TitleOverline>01 —— Sessões</TitleOverline>
         <Title>Sessões</Title>
       </TitleWrapper>
-      {recording && <Recording number_of_segments={0} />}
+      {recording && (
+        <Recording number_of_segments={currentSession?.segments.length || 0} />
+      )}
       <Button onClick={recording ? stopSession : startSession}>
         ● {recording ? "Interromper sessão" : "Iniciar sessão"}
       </Button>

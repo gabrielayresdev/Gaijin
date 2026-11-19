@@ -11,9 +11,17 @@ declare global {
     services: {
       getSessions: () => Promise<
         {
-          id: number;
-          startedAt: Date;
-          endedAt: Date | null;
+          sessions: {
+            id: number;
+            startedAt: Date;
+            endedAt: Date | null;
+          };
+          segments: {
+            id: number;
+            sessionId: number;
+            path: string;
+            duration: number | null;
+          } | null;
         }[]
       >;
       getSegmentsBySession: (sessionId: number) => Promise<
@@ -29,6 +37,7 @@ declare global {
     listener: {
       startSession: () => Promise<void>;
       stopSession: () => Promise<void>;
+      onSegmentSaved: (callback: () => void) => () => void;
     };
   }
 }

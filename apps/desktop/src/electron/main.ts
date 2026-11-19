@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, utilityProcess } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 
 import {
   openDatabase,
@@ -8,14 +8,13 @@ import {
 } from "@gaijin/database";
 
 import path from "path";
+import { createListener } from "./createListener";
 
 const dbPath = process.env.GAIJIN_DB_PATH;
 if (!dbPath) {
   throw new Error("GAIJIN_DB_PATH environment variable is not set");
 }
 const db = openDatabase(dbPath);
-
-const listenerPath = path.join(process.cwd(), "../listener/dist/index.js");
 
 const createWindow = () => {
   const win = new BrowserWindow({
@@ -38,7 +37,13 @@ const createWindow = () => {
 app.whenReady().then(() => {
   createWindow();
 
-  ipcMain.handle("sessions:list", () => db.select().from(sessionsTable).all());
+  ipcMain.handle("sessions:list", () =>
+    db
+      .select()
+      .from(sessionsTable)
+      .leftJoin(segmentsTable, eq(sessionsTable.id, segmentsTable.sessionId))
+      .all(),
+  );
   ipcMain.handle("segments:bySession", (_e, sessionId: number) =>
     db
       .select()
@@ -47,33 +52,29 @@ app.whenReady().then(() => {
       .all(),
   );
 
-  const listenerProcess = utilityProcess.fork(listenerPath, [], {
-    stdio: "pipe",
-    serviceName: "listener",
+  const listenerProcess = createListener();
+
+  listenerProcess.on("message", (msg: any) => {
+    switch (msg.type) {
+      case "listener:segment-saved":
+        BrowserWindow.getAllWindows()[0].webContents.send(
+          "listener:segment-saved",
+        );
+        break;
+    }
   });
 
-  listenerProcess.on("spawn", () => {
-    console.log("Listener process spawned");
-  });
-  listenerProcess.stdout?.on("data", (data) => {
-    console.log(`[listenerProcess stdout] ${data.toString()}`);
-  });
-
-  listenerProcess.stderr?.on("data", (data) => {
-    console.error(`[listenerProcess stderr] ${data.toString()}`);
-  });
-
-  listenerProcess.on("exit", (code) => {
-    console.log("listenerProcess exited with code:", code);
-  });
-
+  let isRecording = false;
   ipcMain.handle("session:start", () => {
+    if (isRecording) return;
+    isRecording = true;
     listenerProcess.postMessage({ type: "listener:start" });
     // TODO: Lidar com interrupção de sessão, encerrando o processo/gravação e avisando o frontend
   });
 
   ipcMain.handle("session:stop", () => {
     listenerProcess.postMessage({ type: "listener:stop" });
+    isRecording = false;
   });
 
   // macOS: recria a janela ao clicar no ícone do dock
