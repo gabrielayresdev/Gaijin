@@ -41,10 +41,11 @@ const vad = new sherpa_onnx.Vad(
   60,
 );
 
-const recorder = new PvRecorder(WINDOW_SIZE);
-let running = true;
+let running = false;
 let speaking = false;
 let index = 0;
+// Resolves once the current session has released the microphone.
+let sessionDone: Promise<void> = Promise.resolve();
 
 function saveSpeechSegment(sessionId: number) {
   while (!vad.isEmpty()) {
@@ -75,6 +76,8 @@ function saveSpeechSegment(sessionId: number) {
     console.log(`${index} End of speech. Duration: ${duration} seconds`);
     console.log(`Saved to ${filename}`);
     index += 1;
+
+    process.parentPort.postMessage({ type: "listener:segment-saved" });
   }
 }
 
@@ -85,8 +88,13 @@ function castInt16ToFloat32(frame: Int16Array): Float32Array {
 
 async function startSession() {
   let session = null;
+  // A released PvRecorder cannot be started again (its native handle is freed), so each session gets its own.
+  let recorder: PvRecorder | null = null;
+  vad.reset();
+  speaking = false;
 
   try {
+    recorder = new PvRecorder(WINDOW_SIZE);
     recorder.start();
 
     session = db
@@ -110,19 +118,15 @@ async function startSession() {
 
     vad.flush();
     saveSpeechSegment(session.id); // In case there is any remaining speech segment in the buffer
-
-    db.update(sessionsTable)
-      .set({ endedAt: new Date() })
-      .where(eq(sessionsTable.id, session.id))
-      .run();
-    recorder.stop();
-    recorder.release();
-    console.log("Free resources");
   } catch (err) {
     console.log("Error:", err);
-    recorder.release();
-    process.exit(1);
   } finally {
+    running = false;
+    if (recorder) {
+      if (recorder.isRecording) recorder.stop();
+      recorder.release();
+      console.log("Free resources");
+    }
     if (session) {
       db.update(sessionsTable)
         .set({ endedAt: new Date() })
@@ -137,7 +141,11 @@ async function main() {
     const msg = e.data;
     switch (msg.type) {
       case "listener:start":
-        await startSession();
+        // A quick stop -> start can arrive while the previous loop is still awaiting a frame.
+        await sessionDone;
+        if (running) break;
+        running = true;
+        sessionDone = startSession();
         break;
       case "listener:stop":
         running = false;
