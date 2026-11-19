@@ -26,7 +26,7 @@ declare module "sherpa-onnx-node" {
     acceptWaveform(samples: Float32Array): void;
     isEmpty(): boolean;
     isDetected(): boolean;
-    front(): SpeechSegment;
+    front(enableExternalBuffer?: boolean): SpeechSegment;
     pop(): void;
     flush(): void;
     reset(): void;

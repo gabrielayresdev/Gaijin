@@ -28,7 +28,7 @@ const vad = new sherpa_onnx.Vad(
   {
     sileroVad: {
       // model: '',
-      model: "./models/silero_vad.onnx",
+      model: path.join(__dirname, "../models/silero_vad.onnx"),
       threshold: 0.5,
       minSpeechDuration: 0.25,
       minSilenceDuration: 0.5,
@@ -48,7 +48,8 @@ let index = 0;
 
 function saveSpeechSegment(sessionId: number) {
   while (!vad.isEmpty()) {
-    const segment = vad.front();
+    // Electron's V8 memory cage forbids external ArrayBuffers, so ask the addon to copy the samples.
+    const segment = vad.front(false);
     vad.pop();
     const filename = `${index}-${new Date().toISOString().replace(/[:.]/g, "-")}.wav`;
     // 3-2026-11-13T02-36-12-345Z.wav
