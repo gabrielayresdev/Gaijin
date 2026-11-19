@@ -18,6 +18,6 @@ contextBridge.exposeInMainWorld("listener", {
   onSegmentSaved: (callback: () => void) => {
     const handler = () => callback();
     ipcRenderer.on("listener:segment-saved", handler);
-    return () => ipcRenderer.removeListener("listener:segment-saved", callback);
+    return () => ipcRenderer.removeListener("listener:segment-saved", handler);
   },
 });
