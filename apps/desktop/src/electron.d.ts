@@ -15,6 +15,7 @@ declare global {
             id: number;
             startedAt: Date;
             endedAt: Date | null;
+            status: "recording" | "ended";
           };
           segments: {
             id: number;

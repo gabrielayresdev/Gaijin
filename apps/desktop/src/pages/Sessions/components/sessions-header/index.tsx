@@ -19,7 +19,13 @@ function SessionsHeader() {
         <Title>Sessões</Title>
       </TitleWrapper>
       {recording && (
-        <Recording number_of_segments={currentSession?.segments.length || 0} />
+        <Recording
+          number_of_segments={
+            currentSession?.status == "recording"
+              ? currentSession?.segments.length
+              : 0
+          }
+        />
       )}
       <Button onClick={recording ? stopSession : startSession}>
         ● {recording ? "Interromper sessão" : "Iniciar sessão"}

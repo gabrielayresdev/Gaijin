@@ -41,6 +41,7 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
   const startSession = async () => {
     await window.listener.startSession();
     setRecording(true);
+    loadSessions();
   };
 
   const stopSession = async () => {
