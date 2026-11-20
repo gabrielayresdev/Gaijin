@@ -13,7 +13,9 @@ type SessionsContextValue = {
 };
 
 type Segments = typeof segmentsTable.$inferSelect;
-type Session = typeof sessionsTable.$inferSelect & { segments: Segments[] };
+export type Session = typeof sessionsTable.$inferSelect & {
+  segments: Segments[];
+};
 
 const SessionsContext = React.createContext<SessionsContextValue | null>(null);
 
