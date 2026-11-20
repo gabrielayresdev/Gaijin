@@ -63,17 +63,17 @@ function saveSpeechSegment(sessionId: number) {
       console.error(`Failed to save ${filename}`);
       continue;
     }
-    const duration = segment.samples.length / SAMPLE_RATE; // in seconds
+    const duration = Math.round((segment.samples.length / SAMPLE_RATE) * 1000); // in milliseconds
 
     db.insert(segmentsTable)
       .values({
         sessionId,
         path: path.join(RECOREDS_DIR, filename),
-        duration: Math.round(duration),
+        duration,
       })
       .run();
 
-    console.log(`${index} End of speech. Duration: ${duration} seconds`);
+    console.log(`${index} End of speech. Duration: ${duration} ms`);
     console.log(`Saved to ${filename}`);
     index += 1;
 
