@@ -18,5 +18,5 @@ export const segmentsTable = sqliteTable("segments", {
     .notNull()
     .references(() => sessionsTable.id, { onDelete: "cascade" }),
   path: text("path").notNull(),
-  duration: integer("duration"),
+  duration: integer("duration"), // milliseconds
 });
