@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 export const sessionsTable = sqliteTable("sessions", {
@@ -19,4 +19,18 @@ export const segmentsTable = sqliteTable("segments", {
     .references(() => sessionsTable.id, { onDelete: "cascade" }),
   path: text("path").notNull(),
   duration: integer("duration"), // milliseconds
+});
+
+export const transcriptionsTable = sqliteTable("transcriptions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  segmentId: integer("segment_id")
+    .notNull()
+    .unique()
+    .references(() => segmentsTable.id, { onDelete: "cascade" }),
+  language: text(),
+  reliability: real(),
+  transcription: text(),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
 });

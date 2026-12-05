@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `transcriptions_segment_id_unique` ON `transcriptions` (`segment_id`);
