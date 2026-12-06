@@ -20,7 +20,8 @@ const db = openDatabase(dbPath);
 // Sempre que o listener iniciar, não pode haver ninguém gravando
 db.update(sessionsTable)
   .set({ status: "ended" })
-  .where(eq(sessionsTable.status, "recording"));
+  .where(eq(sessionsTable.status, "recording"))
+  .run();
 
 const RECOREDS_DIR = path.join(__dirname, "../records");
 fs.mkdirSync(RECOREDS_DIR, { recursive: true });
