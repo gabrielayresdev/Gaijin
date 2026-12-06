@@ -56,9 +56,9 @@ app.whenReady().then(() => {
 
   listenerProcess.on("message", (msg: any) => {
     switch (msg.type) {
-      case "listener:segment-saved":
+      case "listener:update-sessions":
         BrowserWindow.getAllWindows()[0].webContents.send(
-          "listener:segment-saved",
+          "listener:update-sessions",
         );
         break;
     }

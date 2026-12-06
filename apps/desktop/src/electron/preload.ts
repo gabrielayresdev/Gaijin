@@ -15,9 +15,10 @@ contextBridge.exposeInMainWorld("services", {
 contextBridge.exposeInMainWorld("listener", {
   startSession: () => ipcRenderer.invoke("session:start"),
   stopSession: () => ipcRenderer.invoke("session:stop"),
-  onSegmentSaved: (callback: () => void) => {
+  onSessionsUpdate: (callback: () => void) => {
     const handler = () => callback();
-    ipcRenderer.on("listener:segment-saved", handler);
-    return () => ipcRenderer.removeListener("listener:segment-saved", handler);
+    ipcRenderer.on("listener:update-sessions", handler);
+    return () =>
+      ipcRenderer.removeListener("listener:update-sessions", handler);
   },
 });

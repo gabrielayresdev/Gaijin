@@ -43,7 +43,6 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
   const startSession = async () => {
     await window.listener.startSession();
     setRecording(true);
-    loadSessions();
   };
 
   const stopSession = async () => {
@@ -53,7 +52,7 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
 
   React.useEffect(() => {
     loadSessions();
-    const unsubscribe = window.listener.onSegmentSaved(loadSessions);
+    const unsubscribe = window.listener.onSessionsUpdate(loadSessions);
 
     return () => {
       unsubscribe();

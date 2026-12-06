@@ -38,7 +38,7 @@ declare global {
     listener: {
       startSession: () => Promise<void>;
       stopSession: () => Promise<void>;
-      onSegmentSaved: (callback: () => void) => () => void;
+      onSessionsUpdate: (callback: () => void) => () => void;
     };
   }
 }
