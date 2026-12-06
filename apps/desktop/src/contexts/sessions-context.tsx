@@ -4,9 +4,17 @@ import type {
   sessionsTable,
 } from "../../../../packages/database/src";
 
+export type Status =
+  | "recording"
+  | "waiting"
+  | "processed"
+  | "failed"
+  | "processing";
+
 type SessionsContextValue = {
   sessions: Session[];
   loadSessions: () => Promise<void>;
+  getSession: (id: number) => Session | undefined;
   recording: boolean;
   startSession: () => Promise<void>;
   stopSession: () => Promise<void>;
@@ -40,6 +48,10 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
     setSessions(dataReduced);
   };
 
+  const getSession = (id: number) => {
+    return sessions.find((s) => s.id == id);
+  };
+
   const startSession = async () => {
     await window.listener.startSession();
     setRecording(true);
@@ -61,7 +73,14 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
 
   return (
     <SessionsContext.Provider
-      value={{ sessions, loadSessions, recording, startSession, stopSession }}
+      value={{
+        sessions,
+        loadSessions,
+        getSession,
+        recording,
+        startSession,
+        stopSession,
+      }}
     >
       {children}
     </SessionsContext.Provider>

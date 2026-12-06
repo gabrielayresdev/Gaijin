@@ -39,23 +39,3 @@ export const TitleBackground = styled.span`
     }
   `}
 `;
-
-export const TitleOverline = styled.p`
-  ${({ theme }) => css`
-    font-family: ${theme.typography.family.mono};
-    font-size: ${theme.typography.size.micro};
-    letter-spacing: ${theme.typography.letterSpacing.label};
-    text-transform: uppercase;
-    color: ${theme.colors.accent.base};
-  `}
-`;
-
-export const Title = styled.h1`
-  ${({ theme }) => css`
-    font-family: ${theme.typography.family.display};
-    font-size: 44px;
-    font-weight: ${theme.typography.weight.display};
-    line-height: ${theme.typography.lineHeight.tight};
-    color: ${theme.colors.fg[1]};
-  `}
-`;
