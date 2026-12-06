@@ -17,6 +17,11 @@ if (!dbPath) {
 }
 const db = openDatabase(dbPath);
 
+// Sempre que o listener iniciar, não pode haver ninguém gravando
+db.update(sessionsTable)
+  .set({ status: "ended" })
+  .where(eq(sessionsTable.status, "recording"));
+
 const RECOREDS_DIR = path.join(__dirname, "../records");
 fs.mkdirSync(RECOREDS_DIR, { recursive: true });
 
@@ -31,7 +36,7 @@ const vad = new sherpa_onnx.Vad(
       model: path.join(__dirname, "../models/silero_vad.onnx"),
       threshold: 0.5,
       minSpeechDuration: 0.25,
-      minSilenceDuration: 0.5,
+      minSilenceDuration: 2.0,
       windowSize: WINDOW_SIZE,
     },
     sampleRate: SAMPLE_RATE,
@@ -122,16 +127,25 @@ async function startSession() {
     console.log("Error:", err);
   } finally {
     running = false;
-    if (recorder) {
-      if (recorder.isRecording) recorder.stop();
-      recorder.release();
-      console.log("Free resources");
-    }
+
     if (session) {
-      db.update(sessionsTable)
-        .set({ endedAt: new Date(), status: "ended" })
-        .where(eq(sessionsTable.id, session.id))
-        .run();
+      try {
+        db.update(sessionsTable)
+          .set({ endedAt: new Date(), status: "ended" })
+          .where(eq(sessionsTable.id, session.id))
+          .run();
+      } catch (err) {
+        console.error("Failed to end session: ", err);
+      }
+    }
+    if (recorder) {
+      try {
+        if (recorder.isRecording) recorder.stop();
+        recorder.release();
+        console.log("Free resources");
+      } catch (err) {
+        console.error("Failed to release recorder: ", err);
+      }
     }
   }
 }
