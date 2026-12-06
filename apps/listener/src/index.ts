@@ -78,12 +78,11 @@ function saveSpeechSegment(sessionId: number) {
         duration,
       })
       .run();
+    process.parentPort.postMessage({ type: "listener:update-sessions" }); // New segment
 
     console.log(`${index} End of speech. Duration: ${duration} ms`);
     console.log(`Saved to ${filename}`);
     index += 1;
-
-    process.parentPort.postMessage({ type: "listener:segment-saved" });
   }
 }
 
@@ -108,6 +107,7 @@ async function startSession() {
       .values({})
       .returning({ id: sessionsTable.id })
       .get();
+    process.parentPort.postMessage({ type: "listener:update-sessions" }); // Session started
 
     console.log("Listening... Press Ctrl+C to stop.");
 
@@ -135,6 +135,7 @@ async function startSession() {
           .set({ endedAt: new Date(), status: "ended" })
           .where(eq(sessionsTable.id, session.id))
           .run();
+        process.parentPort.postMessage({ type: "listener:update-sessions" }); // Session ended
       } catch (err) {
         console.error("Failed to end session: ", err);
       }
