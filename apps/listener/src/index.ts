@@ -53,7 +53,7 @@ let index = 0;
 // Resolves once the current session has released the microphone.
 let sessionDone: Promise<void> = Promise.resolve();
 
-function saveSpeechSegment(sessionId: number) {
+function saveSpeechSegment(sessionId: number, recordingStartedAt: number) {
   while (!vad.isEmpty()) {
     // Electron's V8 memory cage forbids external ArrayBuffers, so ask the addon to copy the samples.
     const segment = vad.front(false);
@@ -71,11 +71,16 @@ function saveSpeechSegment(sessionId: number) {
     }
     const duration = Math.round((segment.samples.length / SAMPLE_RATE) * 1000); // in milliseconds
 
+    const startedAt = new Date(
+      recordingStartedAt + (segment.start / SAMPLE_RATE) * 1000,
+    );
+
     db.insert(segmentsTable)
       .values({
         sessionId,
         path: path.join(RECOREDS_DIR, filename),
         duration,
+        startedAt,
       })
       .run();
     process.parentPort.postMessage({ type: "listener:update-sessions" }); // New segment
@@ -101,6 +106,7 @@ async function startSession() {
   try {
     recorder = new PvRecorder(WINDOW_SIZE);
     recorder.start();
+    const recordingStartedAt = Date.now();
 
     session = db
       .insert(sessionsTable)
@@ -119,11 +125,11 @@ async function startSession() {
       if (detected && !speaking) console.log(`${index}: Start of speech`);
       speaking = detected;
 
-      saveSpeechSegment(session.id);
+      saveSpeechSegment(session.id, recordingStartedAt);
     }
 
     vad.flush();
-    saveSpeechSegment(session.id); // In case there is any remaining speech segment in the buffer
+    saveSpeechSegment(session.id, recordingStartedAt); // In case there is any remaining speech segment in the buffer
   } catch (err) {
     console.log("Error:", err);
   } finally {
