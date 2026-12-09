@@ -22,6 +22,7 @@ declare global {
             sessionId: number;
             path: string;
             duration: number | null;
+            startedAt: Date;
           } | null;
         }[]
       >;

@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router";
 import { SessionHeader } from "./components/session-header";
 import { useSessions } from "../../contexts/sessions-context";
+import { SegmentList } from "./components/segment-list";
 
 function Session() {
   const { id } = useParams();
@@ -20,6 +21,7 @@ function Session() {
   return (
     <div>
       <SessionHeader session={session} />
+      <SegmentList session={session} />
     </div>
   );
 }

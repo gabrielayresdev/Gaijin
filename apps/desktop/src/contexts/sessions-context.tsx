@@ -20,7 +20,7 @@ type SessionsContextValue = {
   stopSession: () => Promise<void>;
 };
 
-type Segments = typeof segmentsTable.$inferSelect;
+export type Segments = typeof segmentsTable.$inferSelect;
 export type Session = typeof sessionsTable.$inferSelect & {
   segments: Segments[];
 };
