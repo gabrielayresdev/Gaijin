@@ -3,10 +3,10 @@ import { sql } from "drizzle-orm";
 
 export const sessionsTable = sqliteTable("sessions", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  startedAt: integer("started_at", { mode: "timestamp" })
+  startedAt: integer("started_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(sql`(unixepoch())`),
-  endedAt: integer("ended_at", { mode: "timestamp" }),
+    .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`),
+  endedAt: integer("ended_at", { mode: "timestamp_ms" }),
   status: text({ enum: ["recording", "ended"] })
     .notNull()
     .default("recording"),
@@ -19,6 +19,7 @@ export const segmentsTable = sqliteTable("segments", {
     .references(() => sessionsTable.id, { onDelete: "cascade" }),
   path: text("path").notNull(),
   duration: integer("duration"), // milliseconds
+  startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
 });
 
 export const transcriptionsTable = sqliteTable("transcriptions", {
@@ -30,7 +31,7 @@ export const transcriptionsTable = sqliteTable("transcriptions", {
   language: text(),
   reliability: real(),
   transcription: text(),
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(sql`(unixepoch())`),
+    .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`),
 });
