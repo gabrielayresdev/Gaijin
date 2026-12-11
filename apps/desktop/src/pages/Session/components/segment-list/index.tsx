@@ -1,9 +1,8 @@
 import React from "react";
-import { Checkbox } from "../../../../components/checkbox";
 import type { Session } from "../../../../contexts/sessions-context";
-import { Container, Row, TableHead, TableItem } from "./styles";
-import { DeleteButton } from "../../../../components/delete-button";
-import { PlayButton } from "../../../../components/play-button";
+import { Container, Row, TableHead } from "./styles";
+import { SegmentRow } from "../segment-row";
+import { mediaUrl } from "../segment-row/use-waveform";
 
 type Props = {
   session: Session;
@@ -30,9 +29,60 @@ function getDiff(start: Date, end: Date) {
 
 function SegmentList({ session }: Props) {
   const [selected, setSelected] = React.useState<number[]>([]);
-  const [playing, setPlaying] = React.useState<number | null>(null);
+  // Segmento carregado no <audio> (continua carregado quando pausado)
+  const [activeId, setActiveId] = React.useState<number | null>(null);
+  const [isPlaying, setIsPlaying] = React.useState(false);
+  const [currentTime, setCurrentTime] = React.useState(0);
+  const audioRef = React.useRef<HTMLAudioElement>(null);
+  const pendingSeekRef = React.useRef<number | null>(null);
+
+  const activeSegment = session.segments.find((s) => s.id === activeId);
+
+  React.useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) audio.play().catch(() => setIsPlaying(false));
+    else audio.pause();
+  }, [isPlaying, activeId]);
+
+  const activate = (id: number, startAt = 0) => {
+    pendingSeekRef.current = startAt;
+    setCurrentTime(startAt);
+    setActiveId(id);
+    setIsPlaying(true);
+  };
+
+  const handlePlay = (id: number) => {
+    if (id === activeId) setIsPlaying((p) => !p);
+    else activate(id);
+  };
+
+  const handleSeek = (id: number, time: number) => {
+    if (id !== activeId) return activate(id, time);
+    if (audioRef.current) audioRef.current.currentTime = time;
+    setCurrentTime(time);
+  };
+
+  const toggleSelected = (id: number) => {
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
+    );
+  };
+
   return (
     <Container>
+      <audio
+        ref={audioRef}
+        src={activeSegment ? mediaUrl(activeSegment.path) : undefined}
+        onLoadedMetadata={(e) => {
+          if (pendingSeekRef.current !== null) {
+            e.currentTarget.currentTime = pendingSeekRef.current;
+            pendingSeekRef.current = null;
+          }
+        }}
+        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onEnded={() => setIsPlaying(false)}
+      />
       <Row>
         <span />
         <TableHead>Horário</TableHead>
@@ -43,30 +93,19 @@ function SegmentList({ session }: Props) {
         <span />
       </Row>
       {session.segments.map((segment) => {
-        const startingTime = getDiff(session.startedAt, segment.startedAt);
-        const duration = (
-          segment.duration ? segment.duration / 1000 : 0
-        )?.toFixed(1);
-        const checked = selected.includes(segment.id);
+        const active = segment.id === activeId;
         return (
-          <Row>
-            <Checkbox
-              checked={checked}
-              onChange={() => {
-                if (checked) {
-                  setSelected(selected.filter((id) => id != segment.id));
-                } else {
-                  setSelected([...selected, segment.id]);
-                }
-              }}
-            />
-            <TableItem>{startingTime}</TableItem>
-            <PlayButton playing={playing === segment.id} onClick={() => {}} />
-            <span />
-            <TableItem>{duration}</TableItem>
-            <TableItem>{null}</TableItem>
-            <DeleteButton />
-          </Row>
+          <SegmentRow
+            key={segment.id}
+            segment={segment}
+            startingTime={getDiff(session.startedAt, segment.startedAt)}
+            checked={selected.includes(segment.id)}
+            playing={active && isPlaying}
+            currentTime={active ? currentTime : 0}
+            onToggle={() => toggleSelected(segment.id)}
+            onPlay={() => handlePlay(segment.id)}
+            onSeek={(time) => handleSeek(segment.id, time)}
+          />
         );
       })}
     </Container>

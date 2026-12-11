@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, protocol, net } from "electron";
 
 import {
   openDatabase,
@@ -9,12 +9,24 @@ import {
 
 import path from "path";
 import { createListener } from "./createListener";
+import { pathToFileURL } from "url";
 
 const dbPath = process.env.GAIJIN_DB_PATH;
 if (!dbPath) {
   throw new Error("GAIJIN_DB_PATH environment variable is not set");
 }
 const db = openDatabase(dbPath);
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "media",
+    privileges: {
+      stream: true,
+      supportFetchAPI: true,
+      corsEnabled: true, // fetch para gerar o waveform
+    },
+  },
+]);
 
 const createWindow = () => {
   const win = new BrowserWindow({
@@ -36,6 +48,16 @@ const createWindow = () => {
 
 app.whenReady().then(() => {
   createWindow();
+
+  // Vai permitir o acesso aos áudios
+  // TODO: validar o path
+  protocol.handle("media", async (req) => {
+    const filePath = decodeURIComponent(new URL(req.url).pathname);
+    const res = await net.fetch(pathToFileURL(filePath).toString());
+    const headers = new Headers(res.headers);
+    headers.set("Access-Control-Allow-Origin", "*");
+    return new Response(res.body, { status: res.status, headers });
+  });
 
   ipcMain.handle("sessions:list", () =>
     db
