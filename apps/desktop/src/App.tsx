@@ -5,10 +5,11 @@ import { DefaultLayout } from "./components/layout";
 import SessionsProvider from "./contexts/sessions-context";
 import "./styles/app.css";
 import { Session } from "./pages/Session";
+import ToastsProvider from "./contexts/toast-context";
 
 function App() {
   return (
-    <>
+    <ToastsProvider>
       <SessionsProvider>
         <Routes>
           <Route path="/" element={<DefaultLayout />}>
@@ -21,7 +22,7 @@ function App() {
           </Route>
         </Routes>
       </SessionsProvider>
-    </>
+    </ToastsProvider>
   );
 }
 
