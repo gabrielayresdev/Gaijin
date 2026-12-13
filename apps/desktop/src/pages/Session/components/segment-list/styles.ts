@@ -9,7 +9,7 @@ export const Container = styled.div`
 
 export const Row = styled.div`
   display: grid;
-  grid-template-columns: 28px 90px 34px minmax(0px, 1fr) 60px 150px 32px;
+  grid-template-columns: 28px 90px 34px minmax(0px, 1fr) 60px 170px 32px;
   padding: 10px 32px;
   gap: 16px;
   align-items: center;
@@ -18,6 +18,9 @@ export const Row = styled.div`
 
 export const TableHead = styled.div`
   ${({ theme }) => css`
+    display: flex;
+    align-items: center;
+    gap: ${theme.space[2]};
     font-size: ${theme.typography.size.micro};
     font-family: ${theme.typography.family.mono};
     letter-spacing: ${theme.typography.letterSpacing.caps};

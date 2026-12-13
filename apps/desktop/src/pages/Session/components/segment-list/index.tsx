@@ -1,8 +1,15 @@
 import React from "react";
-import type { Session } from "../../../../contexts/sessions-context";
+import {
+  useSessions,
+  type Session,
+} from "../../../../contexts/sessions-context";
+import { detectLanguage } from "../../../../services/whisper";
 import { Container, Row, TableHead } from "./styles";
 import { SegmentRow } from "../segment-row";
 import { mediaUrl } from "../segment-row/use-waveform";
+import { Spinner } from "../../../../components/spinner";
+import { useToast } from "../../../../contexts/toast-context";
+import { SessionUtils } from "../../../../utils/sessionUtils";
 
 type Props = {
   session: Session;
@@ -28,15 +35,39 @@ function getDiff(start: Date, end: Date) {
 }
 
 function SegmentList({ session }: Props) {
+  const { loadSessions } = useSessions();
+  const toast = useToast();
   const [selected, setSelected] = React.useState<number[]>([]);
-  // Segmento carregado no <audio> (continua carregado quando pausado)
   const [activeId, setActiveId] = React.useState<number | null>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [currentTime, setCurrentTime] = React.useState(0);
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const pendingSeekRef = React.useRef<number | null>(null);
+  const recording = SessionUtils.getSessionStatus(session).type == "recording";
+  const [detectingLanguage, setDetectingLanguage] = React.useState(false);
 
   const activeSegment = session.segments.find((s) => s.id === activeId);
+
+  React.useEffect(() => {
+    const transcribed = !session.segments.find((s) => {
+      return !s.transcription || !s.transcription.language;
+    });
+
+    if (!transcribed && !recording) {
+      setDetectingLanguage(true);
+      detectLanguage(session.id)
+        .then((data) => {
+          if (data.length > 0) {
+            loadSessions();
+          }
+        })
+        .catch((error) => {
+          console.error(error);
+          toast.error("Não foi possível detectar o idioma");
+        })
+        .finally(() => setDetectingLanguage(false));
+    }
+  }, [recording]);
 
   React.useEffect(() => {
     const audio = audioRef.current;
@@ -89,7 +120,10 @@ function SegmentList({ session }: Props) {
         <span />
         <span />
         <TableHead>Duração</TableHead>
-        <TableHead>Idioma Confiança</TableHead>
+        <TableHead>
+          Idioma Confiança
+          {detectingLanguage && <Spinner label="Detectando idioma" />}
+        </TableHead>
         <span />
       </Row>
       {session.segments.map((segment) => {
