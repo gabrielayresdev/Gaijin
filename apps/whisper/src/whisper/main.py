@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from whisper.modules.classification.router import router as classification_router
+from whisper.modules.transcription.router import router as transcription_router
 
 app = FastAPI()
 
@@ -18,3 +19,4 @@ def read_root():
     return {"Hello": "World"}
 
 app.include_router(classification_router)
+app.include_router(transcription_router)
