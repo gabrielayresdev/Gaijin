@@ -1,6 +1,6 @@
 import sqlite3
 from whisper.repositories.segments import list_segments
-from whisper.repositories.transcriptions import register_transcription, Transcription
+from whisper.repositories.transcriptions import upsert_transcription, Transcription
 from faster_whisper import WhisperModel, decode_audio
 
 model_size = "large-v3"
@@ -19,7 +19,7 @@ def classify(db: sqlite3.Connection, session_id: int) -> list[Transcription]:
 
         data = Transcription(segment.id, language, language_probability)
 
-        register_transcription(db, data)
+        upsert_transcription(db, data)
         results.append(data)
 
     db.commit()

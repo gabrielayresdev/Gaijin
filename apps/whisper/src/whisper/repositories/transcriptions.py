@@ -8,7 +8,7 @@ class Transcription:
     reliability: float
     transcription: str | None = None
 
-def register_transcription(db: sqlite3.Connection, data: Transcription) -> int:
+def upsert_transcription(db: sqlite3.Connection, data: Transcription) -> int:
     id = db.execute(
         """INSERT INTO transcriptions (segment_id, language, reliability, transcription) 
         VALUES (:segment_id, :language, :reliability, :transcription) 
