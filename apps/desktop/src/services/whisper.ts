@@ -6,4 +6,10 @@ const detectLanguage = async (sessionId: number) => {
   return response.data as any[];
 };
 
-export { detectLanguage };
+const transcribeSession = async (sessionId: number) => {
+  const response = await api.post(`/sessions/${sessionId}/transcribe`);
+
+  return response.data as any[];
+};
+
+export { detectLanguage, transcribeSession };

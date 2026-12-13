@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import { Spinner } from "../../../../components/spinner";
 
 export const Container = styled.div`
   display: flex;
@@ -39,5 +40,12 @@ export const Estimation = styled.p`
     color: ${theme.colors.fg[2]};
     text-align: end;
     text-transform: uppercase;
+  `}
+`;
+
+export const ButtonSpinner = styled(Spinner)`
+  ${({ theme }) => css`
+    border-color: rgba(0, 0, 0, 0.2);
+    border-top-color: ${theme.palette.night[950]};
   `}
 `;
