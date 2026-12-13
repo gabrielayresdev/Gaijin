@@ -1,13 +1,10 @@
 import sqlite3
 from whisper.repositories.segments import list_segments
 from whisper.repositories.transcriptions import upsert_transcription, Transcription
-from faster_whisper import WhisperModel
-
-model_size = "large-v3"
-
-model = WhisperModel(model_size, device="cpu", compute_type="int8")
+from whisper.core.model import get_model
 
 def transcribe(db: sqlite3.Connection, session_id: int) -> list[Transcription]:
+    model = get_model()
     segments = list_segments(db, session_id)
     results: list[Transcription] = []
     
