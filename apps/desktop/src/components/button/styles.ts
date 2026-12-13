@@ -23,16 +23,21 @@ export const Container = styled.button`
     border-radius: ${theme.radius.sm};
     border: 1px solid ${theme.palette.brass[400]};
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: ${theme.palette.brass[300]};
       box-shadow:
         0 0 0 1px var(--brass-400),
         0 0 24px rgba(201, 163, 90, 0.28);
     }
 
-    &:active {
+    &:active:not(:disabled) {
       background-color: ${theme.palette.brass[500]};
       transform: translateY(1px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
   `}
 
