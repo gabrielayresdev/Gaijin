@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@gaijin/database": "workspace:*",
+    "@radix-ui/react-toast": "^1.3.4",
+    "axios": "^1.22.0",
     "better-sqlite3": "^13.1.1",
     "date-fns": "^4.4.0",
     "react": "^19.3.1",
