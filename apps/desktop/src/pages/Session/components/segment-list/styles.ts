@@ -36,3 +36,10 @@ export const TableItem = styled.p`
     color: ${theme.colors.fg[1]};
   `}
 `;
+
+export const LanguageItem = styled(TableItem)`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.space[2]};
+  text-transform: uppercase;
+`;
