@@ -1,5 +1,6 @@
 import sqlite3
-from whisper.modules.classification.repository import list_segments, register_transcription, Transcription
+from whisper.repositories.segments import list_segments
+from whisper.repositories.transcriptions import register_transcription, Transcription
 from faster_whisper import WhisperModel
 
 model_size = "large-v3"
