@@ -15,23 +15,20 @@ type Props = {
   session: Session;
 };
 
-// Return '00:00:00'
+// Return '00:00:00' (or '00:00:00:00' when it spans days)
 function getDiff(start: Date, end: Date) {
-  const diffInMs = end.getTime() - start.getTime();
-  const diffInSeconds = String(Math.floor(diffInMs / 1000)).padStart(2, "0");
-  const diffInMinutes = String(Math.floor(diffInMs / (1000 * 60))).padStart(
-    2,
-    "0",
+  const totalSeconds = Math.max(
+    0,
+    Math.floor((end.getTime() - start.getTime()) / 1000),
   );
-  const diffInHours = String(Math.floor(diffInMs / (1000 * 60 * 60))).padStart(
-    2,
-    "0",
-  );
-  const diffInDays = String(
-    Math.floor(diffInMs / (1000 * 60 * 60 * 24)),
-  ).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, "0");
 
-  return `${diffInDays === "00" ? "" : `${diffInDays}:`}${diffInHours}:${diffInMinutes}:${diffInSeconds}`;
+  const seconds = pad(totalSeconds % 60);
+  const minutes = pad(Math.floor(totalSeconds / 60) % 60);
+  const hours = pad(Math.floor(totalSeconds / 3600) % 24);
+  const days = Math.floor(totalSeconds / 86400);
+
+  return `${days > 0 ? `${pad(days)}:` : ""}${hours}:${minutes}:${seconds}`;
 }
 
 function SegmentList({ session }: Props) {
