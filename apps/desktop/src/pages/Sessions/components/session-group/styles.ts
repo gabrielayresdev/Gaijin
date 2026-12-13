@@ -1,5 +1,5 @@
 import styled, { css } from "styled-components";
-import type { Status } from "../../../../contexts/sessions-context";
+import type { Status } from "../../../../types/session";
 
 export const SessionDate = styled.div`
   display: flex;

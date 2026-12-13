@@ -1,4 +1,4 @@
-import type { Session } from "../../../../contexts/sessions-context";
+import type { Session } from "../../../../types/session";
 import { format } from "date-fns";
 import {
   SessionButton,
@@ -10,7 +10,12 @@ import {
 } from "./styles";
 import { useNavigate } from "react-router";
 import { SessionStatus } from "../../../../components/SessionStatus/styles";
-import { SessionUtils } from "../../../../utils/sessionUtils";
+import {
+  formatDate,
+  formatDuration,
+  getSessionStatus,
+  getTotalDuration,
+} from "../../../../utils/session";
 
 type Props = {
   sessions: Session[];
@@ -21,7 +26,7 @@ function SessionGroup({ sessions }: Props) {
   if (sessions.length === 0) {
     return null;
   }
-  const date = SessionUtils.formatDate(sessions[0].startedAt);
+  const date = formatDate(sessions[0].startedAt);
   return (
     <>
       <SessionDate>{date}</SessionDate>
@@ -30,13 +35,8 @@ function SessionGroup({ sessions }: Props) {
         const interrupted =
           session.endedAt === null && session.status != "ended";
 
-        const duration = SessionUtils.formatDuration(
-          session.segments.reduce(
-            (acc, segment) => acc + (segment.duration ?? 0) / 1000,
-            0,
-          ),
-        );
-        const status = SessionUtils.getSessionStatus(session);
+        const duration = formatDuration(getTotalDuration(session));
+        const status = getSessionStatus(session);
 
         return (
           <SessionRow>

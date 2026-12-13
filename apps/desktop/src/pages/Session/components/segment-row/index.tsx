@@ -3,12 +3,12 @@ import { Checkbox } from "../../../../components/checkbox";
 import { DeleteButton } from "../../../../components/delete-button";
 import { PlayButton } from "../../../../components/play-button";
 import { AudioScrubber } from "../../../../components/waveform";
-import type { Segments } from "../../../../contexts/sessions-context";
+import type { Segment } from "../../../../types/session";
 import { Row, TableItem } from "../segment-list/styles";
-import { useWaveform } from "./use-waveform";
+import { useWaveform } from "../../../../hooks/use-waveform";
 
 type Props = {
-  segment: Segments;
+  segment: Segment;
   startingTime: string;
   checked: boolean;
   playing: boolean;

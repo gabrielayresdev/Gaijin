@@ -1,14 +1,11 @@
 import React from "react";
+import { mediaUrl } from "../utils/media";
 
 let audioContext: AudioContext | null = null;
 
 function getAudioContext() {
   audioContext ??= new AudioContext();
   return audioContext;
-}
-
-export function mediaUrl(path: string) {
-  return `media://${encodeURI(path)}`;
 }
 
 // Decodifica o áudio e reduz para `buckets` valores de RMS normalizados (0..1)

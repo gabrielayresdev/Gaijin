@@ -1,35 +1,21 @@
 import React from "react";
-import {
-  useSessions,
-  type Session,
-} from "../../../../contexts/sessions-context";
+import { useSessions } from "../../../../contexts/sessions-context";
+import type { Session } from "../../../../types/session";
 import { detectLanguage } from "../../../../services/whisper";
 import { Container, Row, TableHead } from "./styles";
 import { SegmentRow } from "../segment-row";
-import { mediaUrl } from "../segment-row/use-waveform";
+import { mediaUrl } from "../../../../utils/media";
 import { Spinner } from "../../../../components/spinner";
 import { useToast } from "../../../../contexts/toast-context";
-import { SessionUtils } from "../../../../utils/sessionUtils";
+import {
+  formatElapsed,
+  getSessionStatus,
+  isFullyClassified,
+} from "../../../../utils/session";
 
 type Props = {
   session: Session;
 };
-
-// Return '00:00:00' (or '00:00:00:00' when it spans days)
-function getDiff(start: Date, end: Date) {
-  const totalSeconds = Math.max(
-    0,
-    Math.floor((end.getTime() - start.getTime()) / 1000),
-  );
-  const pad = (n: number) => String(n).padStart(2, "0");
-
-  const seconds = pad(totalSeconds % 60);
-  const minutes = pad(Math.floor(totalSeconds / 60) % 60);
-  const hours = pad(Math.floor(totalSeconds / 3600) % 24);
-  const days = Math.floor(totalSeconds / 86400);
-
-  return `${days > 0 ? `${pad(days)}:` : ""}${hours}:${minutes}:${seconds}`;
-}
 
 function SegmentList({ session }: Props) {
   const { loadSessions } = useSessions();
@@ -40,17 +26,13 @@ function SegmentList({ session }: Props) {
   const [currentTime, setCurrentTime] = React.useState(0);
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const pendingSeekRef = React.useRef<number | null>(null);
-  const recording = SessionUtils.getSessionStatus(session).type == "recording";
+  const recording = getSessionStatus(session).type == "recording";
   const [detectingLanguage, setDetectingLanguage] = React.useState(false);
 
   const activeSegment = session.segments.find((s) => s.id === activeId);
 
   React.useEffect(() => {
-    const transcribed = !session.segments.find((s) => {
-      return !s.transcription || !s.transcription.language;
-    });
-
-    if (!transcribed && !recording) {
+    if (!isFullyClassified(session) && !recording) {
       setDetectingLanguage(true);
       detectLanguage(session.id)
         .then((data) => {
@@ -129,7 +111,7 @@ function SegmentList({ session }: Props) {
           <SegmentRow
             key={segment.id}
             segment={segment}
-            startingTime={getDiff(session.startedAt, segment.startedAt)}
+            startingTime={formatElapsed(session.startedAt, segment.startedAt)}
             checked={selected.includes(segment.id)}
             playing={active && isPlaying}
             currentTime={active ? currentTime : 0}

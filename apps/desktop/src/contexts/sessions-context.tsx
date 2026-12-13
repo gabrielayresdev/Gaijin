@@ -1,16 +1,5 @@
 import React from "react";
-import type {
-  segmentsTable,
-  sessionsTable,
-  transcriptionsTable,
-} from "../../../../packages/database/src";
-
-export type Status =
-  | "recording"
-  | "waiting"
-  | "processed"
-  | "failed"
-  | "processing";
+import type { Session } from "../types/session";
 
 type SessionsContextValue = {
   sessions: Session[];
@@ -19,14 +8,6 @@ type SessionsContextValue = {
   recording: boolean;
   startSession: () => Promise<void>;
   stopSession: () => Promise<void>;
-};
-
-export type Transcription = typeof transcriptionsTable.$inferSelect;
-export type Segments = typeof segmentsTable.$inferSelect & {
-  transcription: Transcription | null;
-};
-export type Session = typeof sessionsTable.$inferSelect & {
-  segments: Segments[];
 };
 
 const SessionsContext = React.createContext<SessionsContextValue | null>(null);
