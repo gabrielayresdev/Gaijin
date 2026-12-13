@@ -2,7 +2,10 @@ import { PageTitle } from "../../../../components/PageTitle/styles";
 import { TitleOverline } from "../../../../components/TitleOverline/styles";
 import { Container, Estimation, Row, Side, WhiteOverline } from "./styles";
 import { SessionUtils } from "../../../../utils/sessionUtils";
-import type { Session } from "../../../../contexts/sessions-context";
+import {
+  useSessions,
+  type Session,
+} from "../../../../contexts/sessions-context";
 import { SessionStatus } from "../../../../components/SessionStatus/styles";
 import { format } from "date-fns";
 import { Button } from "../../../../components/button";
@@ -35,6 +38,7 @@ function estimateTranscriptionTime(audioSeconds: number): string {
 
 function SessionHeader({ session }: Props) {
   const status = SessionUtils.getSessionStatus(session);
+  const { stopSession } = useSessions();
 
   const date = SessionUtils.formatDate(session.startedAt);
   const hour = format(session.startedAt, "HH:mm");
@@ -43,7 +47,7 @@ function SessionHeader({ session }: Props) {
     0,
   );
   const durationFormated = SessionUtils.formatDuration(durationInSeconds);
-
+  const recording = status.type === "recording";
   return (
     <Container>
       <Side>
@@ -63,8 +67,12 @@ function SessionHeader({ session }: Props) {
         </Row>
       </Side>
       <Side>
-        <Button>Processar sessão</Button>
-        <Estimation>{estimateTranscriptionTime(durationInSeconds)}</Estimation>
+        <Button onClick={recording ? stopSession : () => {}}>
+          ● {recording ? "Interromper sessão" : "Transcrever"}
+        </Button>
+        <Estimation>
+          Tempo estimado: {estimateTranscriptionTime(durationInSeconds)}
+        </Estimation>
       </Side>
     </Container>
   );
