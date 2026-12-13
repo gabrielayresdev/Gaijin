@@ -29,13 +29,7 @@ function SessionGroup({ sessions }: Props) {
         const hour = format(session.startedAt, "HH:mm");
         const interrupted =
           session.endedAt === null && session.status != "ended";
-        console.log({ session, interrupted });
-        console.log(
-          session.segments.reduce(
-            (acc, segment) => acc + (segment.duration ?? 0) / 1000,
-            0,
-          ),
-        );
+
         const duration = SessionUtils.formatDuration(
           session.segments.reduce(
             (acc, segment) => acc + (segment.duration ?? 0) / 1000,

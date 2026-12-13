@@ -1,4 +1,3 @@
-import React from "react";
 import { useParams } from "react-router";
 import { SessionHeader } from "./components/session-header";
 import { useSessions } from "../../contexts/sessions-context";

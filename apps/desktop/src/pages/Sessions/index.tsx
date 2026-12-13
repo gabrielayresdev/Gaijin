@@ -7,7 +7,6 @@ import { format } from "date-fns";
 
 function Sessions() {
   const { sessions } = useSessions();
-  console.log(sessions);
   const groupedByDateSessions = sessions.reduce<
     Record<string, typeof sessions>
   >((acc, session) => {
