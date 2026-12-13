@@ -2,6 +2,7 @@ import React from "react";
 import type {
   segmentsTable,
   sessionsTable,
+  transcriptionsTable,
 } from "../../../../packages/database/src";
 
 export type Status =
@@ -20,7 +21,10 @@ type SessionsContextValue = {
   stopSession: () => Promise<void>;
 };
 
-export type Segments = typeof segmentsTable.$inferSelect;
+export type Transcription = typeof transcriptionsTable.$inferSelect;
+export type Segments = typeof segmentsTable.$inferSelect & {
+  transcription: Transcription | null;
+};
 export type Session = typeof sessionsTable.$inferSelect & {
   segments: Segments[];
 };
@@ -35,13 +39,14 @@ const SessionsProvider = ({ children }: React.PropsWithChildren) => {
     const data = await window.services.getSessions();
     const dataReduced = data.reduce<Session[]>((acc, row) => {
       const session = row.sessions;
-      const segments = row.segments;
+      const segment = row.segments;
+      const transcription = row.transcriptions;
       if (!acc.find((s) => s.id === session.id)) {
         acc.push({ ...session, segments: [] });
       }
       const index = acc.findIndex((s) => s.id === session.id);
-      if (segments) {
-        acc[index].segments.push(segments);
+      if (segment) {
+        acc[index].segments.push({ ...segment, transcription });
       }
       return acc;
     }, []);

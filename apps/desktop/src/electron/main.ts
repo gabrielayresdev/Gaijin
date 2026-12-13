@@ -5,6 +5,7 @@ import {
   sessionsTable,
   segmentsTable,
   eq,
+  transcriptionsTable,
 } from "@gaijin/database";
 
 import path from "path";
@@ -64,6 +65,10 @@ app.whenReady().then(() => {
       .select()
       .from(sessionsTable)
       .leftJoin(segmentsTable, eq(sessionsTable.id, segmentsTable.sessionId))
+      .leftJoin(
+        transcriptionsTable,
+        eq(segmentsTable.id, transcriptionsTable.segmentId),
+      )
       .all(),
   );
   ipcMain.handle("segments:bySession", (_e, sessionId: number) =>

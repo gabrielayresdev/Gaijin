@@ -24,6 +24,14 @@ declare global {
             duration: number | null;
             startedAt: Date;
           } | null;
+          transcriptions: {
+            id: number;
+            segmentId: number;
+            language: string;
+            reliability: number;
+            transcription: string;
+            createdAt: Date;
+          } | null;
         }[]
       >;
       getSegmentsBySession: (sessionId: number) => Promise<
