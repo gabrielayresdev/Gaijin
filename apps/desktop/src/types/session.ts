@@ -7,6 +7,7 @@ import type {
 export type Status =
   | "recording"
   | "waiting"
+  | "transcribed"
   | "processed"
   | "failed"
   | "processing";

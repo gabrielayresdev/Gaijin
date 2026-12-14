@@ -46,21 +46,37 @@ export function formatElapsed(start: Date, end: Date): string {
   return `${days > 0 ? `${pad(days)}:` : ""}${hours}:${minutes}:${seconds}`;
 }
 
+// Todos os segmentos já têm texto transcrito
+export function isFullyTranscribed(session: Session): boolean {
+  return (
+    session.segments.length > 0 &&
+    session.segments.every((s) => s.transcription?.transcription)
+  );
+}
+
+// TODO: adicionar "processed" quando a revisão do Gemini existir
 export function getSessionStatus(session: Session) {
-  switch (session.status) {
-    case "ended":
-      return {
-        label: "Aguardando",
-        type: "waiting" as const,
-        buttonLabel: "Abrir",
-      };
-    case "recording":
-      return {
-        label: "● Gravando",
-        type: "recording" as const,
-        buttonLabel: "Abrir",
-      };
+  if (session.status === "recording") {
+    return {
+      label: "● Gravando",
+      type: "recording" as const,
+      buttonLabel: "Abrir",
+    };
   }
+
+  if (isFullyTranscribed(session)) {
+    return {
+      label: "Transcrito",
+      type: "transcribed" as const,
+      buttonLabel: "Analisar",
+    };
+  }
+
+  return {
+    label: "Aguardando",
+    type: "waiting" as const,
+    buttonLabel: "Transcrever",
+  };
 }
 
 // Soma das durações dos segmentos, em segundos

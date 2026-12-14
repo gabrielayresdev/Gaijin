@@ -118,6 +118,7 @@ export const SessionButton = styled.button<{ type: Status }>`
           }
         `;
       case "waiting":
+      case "transcribed":
       case "processed":
         return css`
           background-color: ${theme.palette.brass[400]};

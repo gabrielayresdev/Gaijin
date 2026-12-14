@@ -32,6 +32,11 @@ export const SessionStatus = styled.div<{
 
           border: 1px solid ${theme.colors.border.strong};
         `;
+      case "transcribed":
+        return css`
+          background-color: ${theme.palette.brass[400]};
+          color: ${theme.palette.night[950]};
+        `;
     }
   }}
 `;

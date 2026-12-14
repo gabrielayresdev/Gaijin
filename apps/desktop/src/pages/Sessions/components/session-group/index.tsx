@@ -54,6 +54,7 @@ function SessionGroup({ sessions }: Props) {
               <SessionRecordingData>Em andamento...</SessionRecordingData>
             )}
             {status.type === "waiting" && <span />}
+            {status.type === "transcribed" && <span />}
             <SessionButton
               type={status.type}
               onClick={() => navigate(`./${session.id}`)}
