@@ -1,8 +1,7 @@
 import { useTheme } from "styled-components";
 import { Checkbox } from "../../../../components/checkbox";
 import { DeleteButton } from "../../../../components/delete-button";
-import { PlayButton } from "../../../../components/play-button";
-import { AudioScrubber } from "../../../../components/waveform";
+import { SegmentAudio } from "../segment-audio";
 import type { Segment } from "../../../../types/session";
 import { LanguageItem, Row, TableItem } from "../segment-list/styles";
 import { useWaveform } from "../../../../hooks/use-waveform";
@@ -37,20 +36,13 @@ function SegmentRow({
     <Row>
       <Checkbox checked={checked} onChange={onToggle} />
       <TableItem>{startingTime}</TableItem>
-      <PlayButton playing={playing} onClick={onPlay} />
-      <AudioScrubber
-        data={peaks}
-        currentTime={currentTime}
+      <SegmentAudio
+        peaks={peaks}
         duration={duration}
+        playing={playing}
+        currentTime={currentTime}
+        onPlay={onPlay}
         onSeek={onSeek}
-        height={32}
-        barWidth={3}
-        barGap={3}
-        barRadius={0}
-        barColor={theme.colors.fg.disabled}
-        barOpacity={0.75}
-        progressColor={theme.colors.accent.base}
-        showHandle={false}
       />
       <TableItem>{duration.toFixed(1)}</TableItem>
       <LanguageItem>
