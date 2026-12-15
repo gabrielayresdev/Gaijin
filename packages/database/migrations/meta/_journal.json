@@ -43,6 +43,20 @@
       "when": 1796799536469,
       "tag": "0005_thankful_scream",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797307682821,
+      "tag": "0006_medical_baron_zemo",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797307897435,
+      "tag": "0007_normal_betty_brant",
+      "breakpoints": true
     }
   ]
 }

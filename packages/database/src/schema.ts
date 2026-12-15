@@ -1,4 +1,10 @@
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  integer,
+  real,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 export const sessionsTable = sqliteTable("sessions", {
@@ -35,3 +41,23 @@ export const transcriptionsTable = sqliteTable("transcriptions", {
     .notNull()
     .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`),
 });
+
+export const llmSettingsTable = sqliteTable("llm_settings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  apiKeyEncripted: text("api_key_encripted"),
+  apiKeyLast4: text("api_key_last4"),
+  provider: text().unique(),
+  model: text(),
+});
+
+export const appSettingsTable = sqliteTable(
+  "app_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    activeLlmSettingId: integer("active_llm_setting_id").references(
+      () => llmSettingsTable.id,
+      { onDelete: "set null" },
+    ),
+  },
+  (t) => [check("app_settings_singleton", sql`${t.id} = 1`)],
+);
