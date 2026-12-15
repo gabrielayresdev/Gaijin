@@ -99,17 +99,13 @@ app.whenReady().then(() => {
     }
   });
 
-  let isRecording = false;
   ipcMain.handle("session:start", () => {
-    if (isRecording) return;
-    isRecording = true;
     listenerProcess.postMessage({ type: "listener:start" });
     // TODO: Lidar com interrupção de sessão, encerrando o processo/gravação e avisando o frontend
   });
 
   ipcMain.handle("session:stop", () => {
     listenerProcess.postMessage({ type: "listener:stop" });
-    isRecording = false;
   });
 
   // macOS: recria a janela ao clicar no ícone do dock
