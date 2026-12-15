@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React from "react";
 import { TextField } from "../../../../components/text-field";
 import { Select } from "../../../../components/select";
 import { TitleOverline } from "../../../../components/TitleOverline/styles";
@@ -28,6 +28,7 @@ import {
   InfoText,
   CostValue,
 } from "./styles";
+import { useToast } from "../../../../contexts/toast-context";
 
 type ProviderConfig = {
   apiKey: string;
@@ -44,9 +45,16 @@ const initialConfigs = Object.fromEntries(
   ]),
 ) as Record<ProviderId, ProviderConfig>;
 
+const keyErrors = {
+  "invalid-format": "Chave de API inválida",
+  unauthorized: "Chave recusada pelo provedor",
+  unreachable: "Não foi possível falar com o provedor",
+  unexpected: "O provedor respondeu com um erro inesperado",
+};
+
 function LlmSettings() {
-  const [activeId, setActiveId] = useState<ProviderId>("gemini");
-  const [configs, setConfigs] = useState(initialConfigs);
+  const [activeId, setActiveId] = React.useState<ProviderId>("gemini");
+  const [configs, setConfigs] = React.useState(initialConfigs);
 
   const provider = providers.find((p) => p.id === activeId)!;
   const config = configs[activeId];
@@ -54,11 +62,30 @@ function LlmSettings() {
     provider.models.find((m) => m.id === config.model) ?? provider.models[0];
   const perMinute = costPerMinute(model);
 
+  const [saving, setSaving] = React.useState(false);
+  const toast = useToast();
+
   const update = (patch: Partial<ProviderConfig>) =>
     setConfigs((prev) => ({
       ...prev,
       [activeId]: { ...prev[activeId], ...patch },
     }));
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const result = await window.services.saveLlmSettings(
+        activeId,
+        model.id,
+        config.apiKey,
+      );
+      if (!result.ok) toast.error(keyErrors[result.reason]);
+    } catch {
+      toast.error("Não foi possível salvar");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <Container>
@@ -103,7 +130,13 @@ function LlmSettings() {
       </Fields>
 
       <Actions>
-        <OutlineButton type="button">Testar conexão</OutlineButton>
+        <OutlineButton
+          type="button"
+          onClick={save}
+          disabled={saving || !config.apiKey}
+        >
+          {saving ? "Salvando…" : "Salvar"}
+        </OutlineButton>
       </Actions>
 
       <InfoGrid>

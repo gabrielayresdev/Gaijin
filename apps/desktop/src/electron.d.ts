@@ -1,5 +1,12 @@
 export {};
 
+type SaveLlmSettingsResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "invalid-format" | "unauthorized" | "unreachable" | "unexpected";
+    };
+
 declare global {
   interface Window {
     versions: {
@@ -42,6 +49,11 @@ declare global {
           duration: number | null;
         }[]
       >;
+      saveLlmSettings: (
+        provider: string,
+        model: string,
+        key: string,
+      ) => Promise<SaveLlmSettingsResult>;
     };
 
     listener: {

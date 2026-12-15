@@ -1,4 +1,11 @@
-import { app, BrowserWindow, ipcMain, protocol, net } from "electron";
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  protocol,
+  net,
+  safeStorage,
+} from "electron";
 
 import {
   openDatabase,
@@ -6,11 +13,50 @@ import {
   segmentsTable,
   eq,
   transcriptionsTable,
+  llmSettingsTable,
+  appSettingsTable,
 } from "@gaijin/database";
 
 import path from "path";
 import { createListener } from "./createListener";
 import { pathToFileURL } from "url";
+import type { ProviderId } from "../pages/Settings/pages/llm/providers";
+
+// Listar modelos é a chamada autenticada mais barata de cada provedor:
+// confirma a chave sem gastar tokens.
+const healthChecks: Record<ProviderId, (key: string) => Request> = {
+  gemini: (key) =>
+    new Request("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: { "x-goog-api-key": key },
+    }),
+  openai: (key) =>
+    new Request("https://api.openai.com/v1/models", {
+      headers: { Authorization: `Bearer ${key}` },
+    }),
+  anthropic: (key) =>
+    new Request("https://api.anthropic.com/v1/models", {
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01" },
+    }),
+};
+
+const isProviderId = (value: unknown): value is ProviderId =>
+  typeof value === "string" && Object.hasOwn(healthChecks, value);
+
+async function checkKey(provider: ProviderId, key: string) {
+  try {
+    const res = await net.fetch(healthChecks[provider](key), {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) return { ok: true } as const;
+    // Gemini responde 400 para chave inválida
+    if ([400, 401, 403].includes(res.status)) {
+      return { ok: false, reason: "unauthorized" } as const;
+    }
+    return { ok: false, reason: "unexpected" } as const;
+  } catch {
+    return { ok: false, reason: "unreachable" } as const;
+  }
+}
 
 const dbPath = process.env.GAIJIN_DB_PATH;
 if (!dbPath) {
@@ -86,6 +132,56 @@ app.whenReady().then(() => {
       .where(eq(segmentsTable.sessionId, sessionId))
       .all(),
   );
+
+  ipcMain.handle("settings:llm:save", async (_e, data) => {
+    const { provider, model, key: rawKey } = data ?? {};
+    if (
+      !isProviderId(provider) ||
+      typeof model !== "string" ||
+      typeof rawKey !== "string"
+    ) {
+      return { ok: false, reason: "invalid-format" };
+    }
+    const key = rawKey.trim();
+
+    const check = await checkKey(provider, key);
+    if (!check.ok) return check;
+
+    const encrypted = await safeStorage.encryptStringAsync(key);
+
+    db.transaction((tx) => {
+      const [llm] = tx
+        .insert(llmSettingsTable)
+        .values({
+          provider,
+          model,
+          apiKeyEncripted: encrypted.toString("base64"),
+          apiKeyLast4: key.slice(-4),
+        })
+        .onConflictDoUpdate({
+          target: llmSettingsTable.provider,
+          set: {
+            model,
+            apiKeyEncripted: encrypted.toString("base64"),
+            apiKeyLast4: key.slice(-4),
+          },
+        })
+        .returning({ id: llmSettingsTable.id })
+        .all();
+
+      tx.insert(appSettingsTable)
+        .values({ id: 1, activeLlmSettingId: llm.id })
+        .onConflictDoUpdate({
+          target: appSettingsTable.id,
+          set: {
+            activeLlmSettingId: llm.id,
+          },
+        })
+        .run();
+    });
+
+    return { ok: true };
+  });
 
   const listenerProcess = createListener();
 
