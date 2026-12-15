@@ -53,8 +53,16 @@ app.whenReady().then(() => {
   // Vai permitir o acesso aos áudios
   // TODO: validar o path
   protocol.handle("media", async (req) => {
-    const filePath = decodeURIComponent(new URL(req.url).pathname);
-    const res = await net.fetch(pathToFileURL(filePath).toString());
+    const fileName = path.basename(
+      decodeURIComponent(new URL(req.url).pathname),
+    );
+    const audioPath = path.resolve(
+      process.cwd(),
+      "..",
+      "listener/records",
+      fileName,
+    );
+    const res = await net.fetch(pathToFileURL(audioPath).toString());
     const headers = new Headers(res.headers);
     headers.set("Access-Control-Allow-Origin", "*");
     return new Response(res.body, { status: res.status, headers });
