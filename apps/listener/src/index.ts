@@ -164,6 +164,7 @@ async function main() {
     switch (msg.type) {
       case "listener:start":
         // A quick stop -> start can arrive while the previous loop is still awaiting a frame.
+        if (running) break; // without this, a start could be queued, resulting in two sessions started one after another
         await sessionDone;
         if (running) break;
         running = true;
