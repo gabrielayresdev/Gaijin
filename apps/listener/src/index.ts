@@ -78,7 +78,7 @@ function saveSpeechSegment(sessionId: number, recordingStartedAt: number) {
     db.insert(segmentsTable)
       .values({
         sessionId,
-        path: path.join(RECOREDS_DIR, filename),
+        path: filename,
         duration,
         startedAt,
       })
