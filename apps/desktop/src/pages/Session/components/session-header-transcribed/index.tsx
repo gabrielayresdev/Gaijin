@@ -20,9 +20,7 @@ import type { Session } from "../../../../types/session";
 import { SessionStatus } from "../../../../components/SessionStatus/styles";
 import { format } from "date-fns";
 import { Button } from "../../../../components/button";
-import { transcribeSession } from "../../../../services/whisper";
 import React from "react";
-import { useToast } from "../../../../contexts/toast-context";
 
 type Props = {
   session: Session;
@@ -30,30 +28,12 @@ type Props = {
 
 function SessionHeaderTranscribed({ session }: Props) {
   const status = getSessionStatus(session);
-  const { stopSession, loadSessions } = useSessions();
-  const [transcribing, setTranscribing] = React.useState(false);
+  const [reviewing, setReviewing] = React.useState(false);
 
   const date = formatDate(session.startedAt);
   const hour = format(session.startedAt, "HH:mm");
   const durationInSeconds = getTotalDuration(session);
   const durationFormated = formatDuration(durationInSeconds);
-  const recording = status.type === "recording";
-  const toast = useToast();
-
-  const transcribe = async () => {
-    setTranscribing(true);
-    transcribeSession(session.id)
-      .then((data) => {
-        if (data.length > 0) loadSessions();
-      })
-      .catch((error) => {
-        console.error(error);
-        toast.error("Não foi possível transcrever a sessão");
-      })
-      .finally(() => {
-        setTranscribing(false);
-      });
-  };
 
   return (
     <Container>
@@ -74,11 +54,8 @@ function SessionHeaderTranscribed({ session }: Props) {
         </Row>
       </Side>
       <Side>
-        <Button
-          onClick={recording ? stopSession : transcribe}
-          disabled={transcribing}
-        >
-          {transcribing ? (
+        <Button onClick={() => {}} disabled={false}>
+          {reviewing ? (
             <>
               <ButtonSpinner label="Analisando" />
               Analisando
@@ -87,9 +64,7 @@ function SessionHeaderTranscribed({ session }: Props) {
             "Analisar"
           )}
         </Button>
-        <Estimation>
-          Tempo estimado: {estimateTranscriptionTime(durationInSeconds)}
-        </Estimation>
+        <Estimation>Tempo estimado: Alguns segundos</Estimation>
       </Side>
     </Container>
   );
