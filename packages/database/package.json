@@ -9,7 +9,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "migrate": "drizzle-kit generate --config drizzle.config.ts && drizzle-kit migrate --config drizzle.config.ts"
+    "migrate": "f() { drizzle-kit generate --config drizzle.config.ts ${1:+--name \"$1\"} && drizzle-kit migrate --config drizzle.config.ts; }; f"
   },
   "keywords": [],
   "author": "",
