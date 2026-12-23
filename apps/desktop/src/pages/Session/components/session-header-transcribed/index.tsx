@@ -9,13 +9,11 @@ import {
   WhiteOverline,
 } from "./styles";
 import {
-  estimateTranscriptionTime,
   formatDate,
   formatDuration,
   getSessionStatus,
   getTotalDuration,
 } from "../../../../utils/session";
-import { useSessions } from "../../../../contexts/sessions-context";
 import type { Session } from "../../../../types/session";
 import { SessionStatus } from "../../../../components/SessionStatus/styles";
 import { format } from "date-fns";
@@ -28,7 +26,7 @@ type Props = {
 
 function SessionHeaderTranscribed({ session }: Props) {
   const status = getSessionStatus(session);
-  const [reviewing, setReviewing] = React.useState(false);
+  const [reviewing, _setReviewing] = React.useState(false);
 
   const date = formatDate(session.startedAt);
   const hour = format(session.startedAt, "HH:mm");
