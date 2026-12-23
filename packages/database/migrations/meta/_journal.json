@@ -6,56 +6,56 @@
       "idx": 0,
       "version": "6",
       "when": 1794265147327,
-      "tag": "0000_needy_garia",
+      "tag": "0000_create_sessions",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
       "when": 1794352984094,
-      "tag": "0001_real_boom_boom",
+      "tag": "0001_create_segments",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "6",
       "when": 1795130751396,
-      "tag": "0002_chilly_agent_brand",
+      "tag": "0002_add_session_status",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "6",
       "when": 1796454736377,
-      "tag": "0003_vengeful_robin_chapel",
+      "tag": "0003_create_transcriptions",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "6",
       "when": 1796455617032,
-      "tag": "0004_fantastic_synch",
+      "tag": "0004_unique_transcription_segment",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "6",
       "when": 1796799536469,
-      "tag": "0005_thankful_scream",
+      "tag": "0005_timestamps_ms_and_segment_started_at",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "6",
       "when": 1797307682821,
-      "tag": "0006_medical_baron_zemo",
+      "tag": "0006_create_llm_settings",
       "breakpoints": true
     },
     {
       "idx": 7,
       "version": "6",
       "when": 1797307897435,
-      "tag": "0007_normal_betty_brant",
+      "tag": "0007_create_app_settings",
       "breakpoints": true
     }
   ]
