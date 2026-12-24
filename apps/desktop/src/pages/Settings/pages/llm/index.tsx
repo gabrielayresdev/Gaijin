@@ -199,7 +199,7 @@ function LlmSettings() {
           <InfoLabel $tone="ok">O que é enviado</InfoLabel>
           <InfoText>
             Só o texto das falas em inglês, para {provider.name}, quando você
-            clica em Processar. Áudio nunca sai.
+            clica em Analisar. Áudio nunca sai.
           </InfoText>
         </InfoCell>
         <InfoCell>
