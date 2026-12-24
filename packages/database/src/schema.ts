@@ -16,6 +16,7 @@ export const sessionsTable = sqliteTable("sessions", {
   status: text({ enum: ["recording", "ended"] })
     .notNull()
     .default("recording"),
+  evaluatedAt: integer("evaluated_at", { mode: "timestamp_ms" }),
 });
 
 export const segmentsTable = sqliteTable("segments", {
@@ -37,6 +38,20 @@ export const transcriptionsTable = sqliteTable("transcriptions", {
   language: text(),
   reliability: real(),
   transcription: text(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`),
+});
+
+// Uma transcrição pode ter várias avaliações: uma por frase com erro
+export const evaluationsTable = sqliteTable("evaluations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  transcriptionId: integer("transcription_id")
+    .notNull()
+    .references(() => transcriptionsTable.id, { onDelete: "cascade" }),
+  correctedSentence: text("corrected_sentence").notNull(),
+  feedback: text(),
+  errorType: text("error_type", { enum: ["unnatural", "grammar"] }).notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`),
