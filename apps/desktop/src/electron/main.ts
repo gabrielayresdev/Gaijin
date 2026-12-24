@@ -19,6 +19,7 @@ import {
 
 import path from "path";
 import { createListener } from "./createListener";
+import { evaluateSession } from "./evaluations/evaluate-session";
 import { pathToFileURL } from "url";
 import type { ProviderId } from "../pages/Settings/pages/llm/providers";
 
@@ -182,6 +183,10 @@ app.whenReady().then(() => {
 
     return { ok: true };
   });
+
+  ipcMain.handle("session:evaluate", (_e, sessionId: number) =>
+    evaluateSession(db, sessionId),
+  );
 
   const listenerProcess = createListener();
 

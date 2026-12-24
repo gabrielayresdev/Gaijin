@@ -7,6 +7,23 @@ type SaveLlmSettingsResult =
       reason: "invalid-format" | "unauthorized" | "unreachable" | "unexpected";
     };
 
+type EvaluateSessionResult =
+  | { ok: true; count: number }
+  | {
+      ok: false;
+      reason:
+        | "already-running"
+        | "not-transcribed"
+        | "no-english"
+        | "not-configured"
+        | "key-unavailable"
+        | "unauthorized"
+        | "rate-limited"
+        | "unreachable"
+        | "invalid-response"
+        | "unexpected";
+    };
+
 declare global {
   interface Window {
     versions: {
@@ -23,6 +40,7 @@ declare global {
             startedAt: Date;
             endedAt: Date | null;
             status: "recording" | "ended";
+            evaluatedAt: Date | null;
           };
           segments: {
             id: number;
@@ -54,6 +72,7 @@ declare global {
         model: string,
         key: string,
       ) => Promise<SaveLlmSettingsResult>;
+      evaluateSession: (sessionId: number) => Promise<EvaluateSessionResult>;
     };
 
     listener: {
