@@ -32,6 +32,7 @@ import { useToast } from "../../../../contexts/toast-context";
 
 type ProviderConfig = {
   apiKey: string;
+  savedKeyLast4: string | null;
   model: string;
 };
 
@@ -40,6 +41,7 @@ const initialConfigs = Object.fromEntries(
     provider.id,
     {
       apiKey: "",
+      savedKeyLast4: null,
       model: provider.models[0].id,
     },
   ]),
@@ -65,21 +67,67 @@ function LlmSettings() {
   const [saving, setSaving] = React.useState(false);
   const toast = useToast();
 
+  const updateProvider = (id: ProviderId, patch: Partial<ProviderConfig>) =>
+    setConfigs((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
   const update = (patch: Partial<ProviderConfig>) =>
-    setConfigs((prev) => ({
-      ...prev,
-      [activeId]: { ...prev[activeId], ...patch },
-    }));
+    updateProvider(activeId, patch);
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    window.services
+      .getLlmSettings()
+      .then(({ activeProvider, settings }) => {
+        if (cancelled) return;
+
+        const active = providers.find((p) => p.id === activeProvider);
+        if (active) setActiveId(active.id);
+
+        for (const saved of settings) {
+          const savedProvider = providers.find((p) => p.id === saved.provider);
+          if (!savedProvider) continue;
+
+          const savedModel = savedProvider.models.find(
+            (m) => m.id === saved.model,
+          );
+          updateProvider(savedProvider.id, {
+            savedKeyLast4: saved.apiKeyLast4,
+            ...(savedModel && { model: savedModel.id }),
+          });
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        if (!cancelled) {
+          toast.error("Não foi possível carregar as configurações");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [toast]);
 
   const save = async () => {
+    const key = config.apiKey.trim();
     setSaving(true);
     try {
       const result = await window.services.saveLlmSettings(
         activeId,
         model.id,
-        config.apiKey,
+        key,
       );
-      if (!result.ok) toast.error(keyErrors[result.reason]);
+      if (!result.ok) {
+        toast.error(keyErrors[result.reason]);
+        return;
+      }
+      if (key) {
+        updateProvider(activeId, {
+          apiKey: "",
+          savedKeyLast4: key.slice(-4),
+        });
+      }
+      toast.success("Configurações salvas");
     } catch {
       toast.error("Não foi possível salvar");
     } finally {
@@ -118,7 +166,14 @@ function LlmSettings() {
           autoComplete="off"
           value={config.apiKey}
           onChange={(e) => update({ apiKey: e.target.value })}
-          hint="Guardada no cofre do sistema"
+          placeholder={
+            config.savedKeyLast4 ? `•••• •••• ${config.savedKeyLast4}` : undefined
+          }
+          hint={
+            config.savedKeyLast4
+              ? "Guardada no cofre do sistema. Preencha só para trocar"
+              : "Guardada no cofre do sistema"
+          }
         />
 
         <Select
@@ -133,7 +188,7 @@ function LlmSettings() {
         <OutlineButton
           type="button"
           onClick={save}
-          disabled={saving || !config.apiKey}
+          disabled={saving || (!config.apiKey.trim() && !config.savedKeyLast4)}
         >
           {saving ? "Salvando…" : "Salvar"}
         </OutlineButton>

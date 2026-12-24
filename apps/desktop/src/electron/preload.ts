@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld("services", {
   getSessions: () => ipcRenderer.invoke("sessions:list"),
   getSegmentsBySession: (sessionId: number) =>
     ipcRenderer.invoke("segments:bySession", sessionId),
+  getLlmSettings: () => ipcRenderer.invoke("settings:llm:get"),
   saveLlmSettings: (provider: string, model: string, key: string) =>
     ipcRenderer.invoke("settings:llm:save", { provider, model, key }),
   getEvaluationsBySession: (sessionId: number) =>

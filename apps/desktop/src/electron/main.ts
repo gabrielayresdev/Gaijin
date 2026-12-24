@@ -136,6 +136,30 @@ app.whenReady().then(() => {
       .all(),
   );
 
+  ipcMain.handle("settings:llm:get", () => {
+    const settings = db
+      .select({
+        id: llmSettingsTable.id,
+        provider: llmSettingsTable.provider,
+        model: llmSettingsTable.model,
+        apiKeyLast4: llmSettingsTable.apiKeyLast4,
+      })
+      .from(llmSettingsTable)
+      .all();
+    const active = db.select().from(appSettingsTable).get();
+
+    return {
+      activeProvider:
+        settings.find((s) => s.id === active?.activeLlmSettingId)?.provider ??
+        null,
+      settings: settings.map(({ provider, model, apiKeyLast4 }) => ({
+        provider,
+        model,
+        apiKeyLast4,
+      })),
+    };
+  });
+
   ipcMain.handle("settings:llm:save", async (_e, data) => {
     const { provider, model, key: rawKey } = data ?? {};
     if (
@@ -147,27 +171,35 @@ app.whenReady().then(() => {
     }
     const key = rawKey.trim();
 
-    const check = await checkKey(provider, key);
-    if (!check.ok) return check;
+    const saved = db
+      .select({ apiKeyEncripted: llmSettingsTable.apiKeyEncripted })
+      .from(llmSettingsTable)
+      .where(eq(llmSettingsTable.provider, provider))
+      .get();
+    // Chave vazia mantém a que já está salva
+    if (!key && !saved?.apiKeyEncripted) {
+      return { ok: false, reason: "invalid-format" };
+    }
 
-    const encrypted = await safeStorage.encryptStringAsync(key);
+    let newKey = {};
+    if (key) {
+      const check = await checkKey(provider, key);
+      if (!check.ok) return check;
+
+      const encrypted = await safeStorage.encryptStringAsync(key);
+      newKey = {
+        apiKeyEncripted: encrypted.toString("base64"),
+        apiKeyLast4: key.slice(-4),
+      };
+    }
 
     db.transaction((tx) => {
       const [llm] = tx
         .insert(llmSettingsTable)
-        .values({
-          provider,
-          model,
-          apiKeyEncripted: encrypted.toString("base64"),
-          apiKeyLast4: key.slice(-4),
-        })
+        .values({ provider, model, ...newKey })
         .onConflictDoUpdate({
           target: llmSettingsTable.provider,
-          set: {
-            model,
-            apiKeyEncripted: encrypted.toString("base64"),
-            apiKeyLast4: key.slice(-4),
-          },
+          set: { model, ...newKey },
         })
         .returning({ id: llmSettingsTable.id })
         .all();

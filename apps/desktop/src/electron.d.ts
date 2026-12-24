@@ -67,6 +67,14 @@ declare global {
           duration: number | null;
         }[]
       >;
+      getLlmSettings: () => Promise<{
+        activeProvider: string | null;
+        settings: {
+          provider: string | null;
+          model: string | null;
+          apiKeyLast4: string | null;
+        }[];
+      }>;
       saveLlmSettings: (
         provider: string,
         model: string,
