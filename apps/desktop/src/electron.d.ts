@@ -72,6 +72,16 @@ declare global {
         model: string,
         key: string,
       ) => Promise<SaveLlmSettingsResult>;
+      getEvaluationsBySession: (sessionId: number) => Promise<
+        {
+          id: number;
+          transcriptionId: number;
+          correctedSentence: string;
+          feedback: string | null;
+          errorType: "unnatural" | "grammar";
+          createdAt: Date;
+        }[]
+      >;
       evaluateSession: (sessionId: number) => Promise<EvaluateSessionResult>;
     };
 

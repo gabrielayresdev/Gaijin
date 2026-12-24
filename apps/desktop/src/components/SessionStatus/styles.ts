@@ -37,6 +37,11 @@ export const SessionStatus = styled.div<{
           background-color: ${theme.palette.brass[400]};
           color: ${theme.palette.night[950]};
         `;
+      case "processed":
+        return css`
+          background-color: ${theme.palette.spirit[400]};
+          color: ${theme.palette.night[950]};
+        `;
     }
   }}
 `;

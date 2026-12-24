@@ -1,4 +1,5 @@
 import type {
+  evaluationsTable,
   segmentsTable,
   sessionsTable,
   transcriptionsTable,
@@ -12,6 +13,7 @@ export type Status =
   | "failed"
   | "processing";
 
+export type Evaluation = typeof evaluationsTable.$inferSelect;
 export type Transcription = typeof transcriptionsTable.$inferSelect;
 export type Segment = typeof segmentsTable.$inferSelect & {
   transcription: Transcription | null;

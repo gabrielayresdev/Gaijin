@@ -4,6 +4,7 @@ import { useSessions } from "../../contexts/sessions-context";
 import { SegmentList } from "./components/segment-list";
 import { SegmentListTranscribed } from "./components/segment-list-transcribed";
 import { getSessionStatus } from "../../utils/session";
+import { SessionEvaluation } from "./components/session-evaluation";
 import type { Session as SessionType } from "../../types/session";
 import { SessionHeaderTranscribed } from "./components/session-header-transcribed";
 
@@ -24,6 +25,8 @@ function SessionBody({ session }: { session: SessionType }) {
           <SegmentListTranscribed session={session} />
         </>
       );
+    case "processed":
+      return <SessionEvaluation key={session.id} session={session} />;
   }
 }
 

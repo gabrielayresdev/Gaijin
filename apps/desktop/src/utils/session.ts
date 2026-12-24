@@ -54,13 +54,20 @@ export function isFullyTranscribed(session: Session): boolean {
   );
 }
 
-// TODO: adicionar "processed" quando a revisão do Gemini existir
 export function getSessionStatus(session: Session) {
   if (session.status === "recording") {
     return {
       label: "● Gravando",
       type: "recording" as const,
       buttonLabel: "Abrir",
+    };
+  }
+
+  if (session.evaluatedAt) {
+    return {
+      label: "Analisado",
+      type: "processed" as const,
+      buttonLabel: "Revisar",
     };
   }
 

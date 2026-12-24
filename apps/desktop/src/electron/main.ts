@@ -12,6 +12,8 @@ import {
   sessionsTable,
   segmentsTable,
   eq,
+  evaluationsTable,
+  getTableColumns,
   transcriptionsTable,
   llmSettingsTable,
   appSettingsTable,
@@ -183,6 +185,22 @@ app.whenReady().then(() => {
 
     return { ok: true };
   });
+
+  ipcMain.handle("evaluations:bySession", (_e, sessionId: number) =>
+    db
+      .select(getTableColumns(evaluationsTable))
+      .from(evaluationsTable)
+      .innerJoin(
+        transcriptionsTable,
+        eq(evaluationsTable.transcriptionId, transcriptionsTable.id),
+      )
+      .innerJoin(
+        segmentsTable,
+        eq(transcriptionsTable.segmentId, segmentsTable.id),
+      )
+      .where(eq(segmentsTable.sessionId, sessionId))
+      .all(),
+  );
 
   ipcMain.handle("session:evaluate", (_e, sessionId: number) =>
     evaluateSession(db, sessionId),
