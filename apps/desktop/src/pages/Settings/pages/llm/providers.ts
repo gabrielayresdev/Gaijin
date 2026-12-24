@@ -27,8 +27,12 @@ export const providers: Provider[] = [
     description: "Nuvem · chave",
     disabled: false,
     models: [
-      { id: "gemini-2.5-flash", inputUsdPerMTok: 0.3, outputUsdPerMTok: 2.5 },
-      { id: "gemini-2.5-pro", inputUsdPerMTok: 1.25, outputUsdPerMTok: 10 },
+      {
+        id: "gemini-3.5-flash-lite",
+        inputUsdPerMTok: 0.3,
+        outputUsdPerMTok: 2.5,
+      },
+      { id: "gemini-helium", inputUsdPerMTok: 1.5, outputUsdPerMTok: 7.5 },
     ],
   },
   {
