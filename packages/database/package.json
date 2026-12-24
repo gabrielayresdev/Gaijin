@@ -13,7 +13,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.33.0",
   "dependencies": {
     "@types/better-sqlite3": "^9.6.0",
