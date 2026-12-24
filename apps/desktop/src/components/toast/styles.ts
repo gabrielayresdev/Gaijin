@@ -63,15 +63,17 @@ export const Root = styled(RadixToast.Root)`
   `}
 `;
 
-export const Icon = styled.span`
-  ${({ theme }) => css`
+export const Icon = styled.span<{ $variant: "error" | "success" }>`
+  ${({ theme, $variant }) => css`
     flex-shrink: 0;
     width: 8px;
     height: 8px;
     /* alinha o ponto com a primeira linha do título */
     margin-top: 5px;
     border-radius: ${theme.radius.pill};
-    background: ${theme.colors.danger};
+    background: ${$variant === "error"
+      ? theme.colors.danger
+      : theme.colors.success};
   `}
 `;
 

@@ -5,12 +5,13 @@ import { Root, Icon, Content, Title, Description, Viewport } from "./styles";
 type Props = Omit<ComponentPropsWithRef<typeof RadixToast.Root>, "title"> & {
   title: string;
   description?: string;
+  variant?: "error" | "success";
 };
 
-function Toast({ title, description, ...props }: Props) {
+function Toast({ title, description, variant = "error", ...props }: Props) {
   return (
     <Root {...props}>
-      <Icon aria-hidden />
+      <Icon aria-hidden $variant={variant} />
       <Content>
         <Title>{title}</Title>
         {description && <Description>{description}</Description>}
